@@ -1,0 +1,76 @@
+{
+ "entries": [
+  {
+   "name": "Farah",
+   "amount": 200,
+   "date": "2026-10-03",
+   "type": "paid"
+  },
+  {
+   "name": "Meena",
+   "amount": 50,
+   "date": "2026-10-04",
+   "type": "given"
+  },
+  {
+   "name": "Anil",
+   "amount": 80,
+   "date": "2026-10-05",
+   "type": "given"
+  },
+  {
+   "name": "Pooja",
+   "amount": 200,
+   "date": "2026-10-05",
+   "type": "given"
+  },
+  {
+   "name": "Pooja",
+   "amount": 500,
+   "date": "2026-10-07",
+   "type": "given"
+  },
+  {
+   "name": "Sunita",
+   "amount": 120,
+   "date": "2026-10-08",
+   "type": "given"
+  },
+  {
+   "name": "Vijay",
+   "amount": 200,
+   "date": "2026-10-09",
+   "type": "given"
+  },
+  {
+   "name": "Vijay",
+   "amount": 200,
+   "date": "2026-10-10",
+   "type": "paid"
+  },
+  {
+   "name": "Meena",
+   "amount": 500,
+   "date": "2026-10-11",
+   "type": "given"
+  },
+  {
+   "name": "Sunita",
+   "amount": 120,
+   "date": "2026-10-11",
+   "type": "given"
+  },
+  {
+   "name": "Pooja",
+   "amount": 50,
+   "date": "2026-10-11",
+   "type": "given"
+  },
+  {
+   "name": "Anil",
+   "amount": 200,
+   "date": "2026-10-13",
+   "type": "given"
+  }
+ ]
+}

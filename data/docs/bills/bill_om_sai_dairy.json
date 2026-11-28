@@ -1,8 +1,16 @@
 {
+  "source": "Real photo of a printed GST tax invoice. Due date printed on the bill.",
   "supplier": "Om Sai Dairy & Farm Products",
-  "invoice_no": "OSD-1189",
-  "invoice_date": "2026-11-25",
+  "invoice_no": "OSD/1127",
+  "invoice_date": "2026-11-27",
   "due_date": "2026-12-02",
   "amount": 8990,
-  "gstin": "27PQRSX5678K1Z2"
+  "gstin": "27AAAAA0000A1Z5",
+  "tax": 140,
+  "items": [
+    {"name": "Toned milk 1L pouch", "qty": 85, "rate": 54, "amount": 4590},
+    {"name": "Paneer 200g", "qty": 20, "rate": 73, "amount": 1460},
+    {"name": "Dahi 400g cup", "qty": 40, "rate": 35, "amount": 1400},
+    {"name": "Butter 100g", "qty": 25, "rate": 56, "amount": 1400}
+  ]
 }

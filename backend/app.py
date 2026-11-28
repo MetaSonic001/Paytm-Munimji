@@ -25,8 +25,9 @@ if __name__ == "__main__":
     import uvicorn
     from app import config  # the app/ package (packages take precedence over this file)
 
-    ip = config.lan_ip()
-    print(f"\n  Munimji backend   http://localhost:8000   (phones: http://{ip}:8000)")
-    print(f"  Soundbox / pay    http://{ip}:3000/soundbox   ·   console http://localhost:3000/console")
-    print("  Phones must be on the same Wi-Fi / hotspot as this laptop.\n")
-    uvicorn.run("app.main:app", host="0.0.0.0", port=8000)
+    print("\n  Munimji backend starting (loading models, about 20 s)...", flush=True)
+    # host 0.0.0.0 = listen on every network interface, so both this laptop (localhost) and phones on the
+    # Wi-Fi (the LAN IP) can connect. The addresses to actually open are printed under READY.
+    # log_level "warning" hides uvicorn's startup lines and per-request logs; errors still show.
+    port = int(os.environ.setdefault("PORT", "8000"))
+    uvicorn.run("app.main:app", host="0.0.0.0", port=port, log_level="warning")

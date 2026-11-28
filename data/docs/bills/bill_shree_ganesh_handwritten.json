@@ -1,0 +1,20 @@
+{
+  "source": "Real handwritten supplier bill (photo). No invoice number or due date written; the app assumes 5 days of supplier credit.",
+  "supplier": "Shree Ganesh Distributors",
+  "bill_to": "Rahul General Store, Shop 4, Chandavarkar Rd, Borivali West, Mumbai 400092",
+  "invoice_no": null,
+  "invoice_date": null,
+  "due_date": null,
+  "amount": 28214,
+  "gstin": null,
+  "items": [
+    {"name": "Atta 10kg", "qty": 12, "rate": 455, "amount": 5460},
+    {"name": "Toor dal 1kg", "qty": 30, "rate": 148, "amount": 4440},
+    {"name": "Sugar 5kg", "qty": 10, "rate": 228, "amount": 2280},
+    {"name": "Sunflower oil 1L", "qty": 36, "rate": 142, "amount": 5112},
+    {"name": "Basmati rice 5kg", "qty": 8, "rate": 520, "amount": 4160},
+    {"name": "Tea 500g", "qty": 12, "rate": 236, "amount": 2832},
+    {"name": "Biscuits carton", "qty": 6, "rate": 410, "amount": 2460},
+    {"name": "Detergent 1kg", "qty": 15, "rate": 98, "amount": 1470}
+  ]
+}

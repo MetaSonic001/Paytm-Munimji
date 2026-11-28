@@ -1,0 +1,12 @@
+{
+  "source": "Real handwritten page 2 (Marathi heading, blue pen). Salim Khan struck off = paid. Anita Desai's amount is written in Devanagari digits (१,३००) where the १ looks like a 9; the written balance 6,350 only adds up with 1,300. Sagar Bhosale is a new customer, not in the known-customer list.",
+  "balance_written": 6350,
+  "entries": [
+    {"date": "2026-11-19", "name": "Vikas Gupta", "name_devanagari": "विकास गुप्ता", "amount": 1600, "type": "given"},
+    {"date": "2026-11-21", "name": "Kavita More", "name_devanagari": "कविता मोरे", "amount": 1300, "type": "given"},
+    {"date": "2026-11-22", "name": "Salim Khan", "name_devanagari": "सलीम खान", "amount": 700, "type": "paid"},
+    {"date": "2026-11-24", "name": "Deepak Joshi", "name_devanagari": "दीपक जोशी", "amount": 1500, "type": "given"},
+    {"date": "2026-11-25", "name": "Anita Desai", "name_devanagari": "अनिता देसाई", "amount": 1300, "type": "given"},
+    {"date": null, "name": "Sagar Bhosale", "name_devanagari": "सागर भोसले", "amount": 650, "type": "given"}
+  ]
+}

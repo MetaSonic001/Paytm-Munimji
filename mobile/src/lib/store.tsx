@@ -5,6 +5,7 @@ type Toast = { title: string; body?: string; tone?: 'success' | 'info' | 'warn' 
 type Store = {
   forecast: Forecast | null; merchant: any; udhaar: { open_total: number; open_count: number; entries: Udhaar[] } | null;
   activated: boolean; loading: boolean; error: string | null; toast: Toast; payments: any[];
+  prefs: any; resetKey: number; notes: { text: string; why?: string; at: Date }[];
   refresh: () => Promise<void>; setToast: (t: Toast) => void;
 };
 const Ctx = createContext<Store | null>(null);
@@ -17,11 +18,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<Toast>(null);
   const [payments, setPayments] = useState<any[]>([]);
+  const [prefs, setPrefs] = useState<any>(null);
+  const [resetKey, setResetKey] = useState(0);
+  const [notes, setNotes] = useState<{ text: string; why?: string; at: Date }[]>([]);
 
   const refresh = useCallback(async () => {
     try {
-      const [f, m, u] = await Promise.all([api.forecast(), api.merchant(), api.udhaar()]);
-      setForecast(f); setMerchant(m); setUdhaar(u); setError(null);
+      const [f, m, u, p] = await Promise.all([api.forecast(), api.merchant(), api.udhaar(), api.prefs().catch(() => null)]);
+      setForecast(f); setMerchant(m); setUdhaar(u); setPrefs(p); setError(null);
     } catch (e: any) {
       setError(`Cannot reach Munimji server. ${e?.message || ''}`);
     } finally {
@@ -41,20 +45,26 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       refresh();
     } else if (e.type === 'soundbox' && e.payload?.kind === 'payment' && !e.payload?.customer?.includes('udhaar')) {
       // walk-in test payment
-    } else if (['forecast_updated', 'links_sent', 'activated', 'demo_reset'].includes(e.type)) {
+    } else if (e.type === 'munimji_note') {
+      // Something the Soundbox kept private (customers may be around): it arrives on the phone instead.
+      setNotes((n) => [{ text: e.payload.text, why: e.payload.why, at: new Date() }, ...n].slice(0, 10));
+      setToast({ title: 'Munimji · private message', body: e.payload.text, tone: 'info' });
+    } else if (e.type === 'demo_reset') {
+      setPayments([]); setNotes([]); setResetKey((k) => k + 1); refresh();
+    } else if (['forecast_updated', 'links_sent', 'activated', 'prefs_updated'].includes(e.type)) {
       refresh();
     }
   });
 
   useEffect(() => {
     if (!toast) return;
-    const t = setTimeout(() => setToast(null), 3500);
+    const t = setTimeout(() => setToast(null), toast.title.includes('private') ? 7000 : 3500);
     return () => clearTimeout(t);
   }, [toast]);
 
   const activated = !!merchant?.profile?.activated;
   return (
-    <Ctx.Provider value={{ forecast, merchant, udhaar, activated, loading, error, toast, payments, refresh, setToast }}>
+    <Ctx.Provider value={{ forecast, merchant, udhaar, activated, loading, error, toast, payments, prefs, resetKey, notes, refresh, setToast }}>
       {children}
     </Ctx.Provider>
   );

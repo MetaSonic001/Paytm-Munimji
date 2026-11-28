@@ -1,0 +1,32 @@
+{
+  "merchant_id": "M_RAHUL",
+  "source": "Regular customers known to the shop: payer names on UPI payments received in the last 90 days plus past khata pages. Synthetic for the sandbox.",
+  "customers": [
+    {"name": "Ramesh Patil", "name_local": "रमेश पाटिल"},
+    {"name": "Sunil Jadhav", "name_local": "सुनील जाधव"},
+    {"name": "Meena Shah", "name_local": "मीना शाह"},
+    {"name": "Arif Khan", "name_local": "आरिफ खान"},
+    {"name": "Priya Nair", "name_local": "प्रिया नायर"},
+    {"name": "Sanjay Kadam", "name_local": "संजय कदम"},
+    {"name": "Rekha Pawar", "name_local": "रेखा पवार"},
+    {"name": "Vikas Gupta", "name_local": "विकास गुप्ता"},
+    {"name": "Kavita More", "name_local": "कविता मोरे"},
+    {"name": "Deepak Joshi", "name_local": "दीपक जोशी"},
+    {"name": "Anita Desai", "name_local": "अनीता देसाई"},
+    {"name": "Salim Khan", "name_local": "सलीम खान"},
+    {"name": "Ramesh Pawar", "name_local": "रमेश पवार"},
+    {"name": "Suresh Patil", "name_local": "सुरेश पाटिल"},
+    {"name": "Sunil Joshi", "name_local": "सुनील जोशी"},
+    {"name": "Meena Shinde", "name_local": "मीना शिंदे"},
+    {"name": "Priya Naik", "name_local": "प्रिया नाईक"},
+    {"name": "Anil Gaikwad", "name_local": "अनिल गायकवाड"},
+    {"name": "Kiran Jadhav", "name_local": "किरण जाधव"},
+    {"name": "Imran Shaikh", "name_local": "इमरान शेख"},
+    {"name": "Neha Gupta", "name_local": "नेहा गुप्ता"},
+    {"name": "Mahesh More", "name_local": "महेश मोरे"},
+    {"name": "Pooja Desai", "name_local": "पूजा देसाई"},
+    {"name": "Farhan Ansari", "name_local": "फरहान अंसारी"},
+    {"name": "Lata Shetty", "name_local": "लता शेट्टी"},
+    {"name": "Nitin Sawant", "name_local": "नितिन सावंत"}
+  ]
+}

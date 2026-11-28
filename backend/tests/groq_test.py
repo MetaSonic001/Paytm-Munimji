@@ -14,14 +14,14 @@ VOICE = Path(__file__).resolve().parents[2] / "data" / "voice"
 def main():
     c.post("/api/demo/reset")
     c.post("/api/onboard", json={"lang": "hi", "consent_aa": True})
-    b = c.post("/api/scan/sample", json={"kind": "bill", "name": "bill_shree_ganesh_distributors"}).json()
+    b = c.post("/api/scan/sample", json={"kind": "bill", "name": "bill_shree_ganesh_handwritten"}).json()
     print("BILL", b["method"], b["ocr_ms"], b["structure_ms"], b["data"])
     c.post("/api/scan/confirm", json={"kind": "bill", "data": b["data"]})
-    for p in (1, 2):
-        k = c.post("/api/scan/sample", json={"kind": "khata", "name": f"khata_rahul_page{p}"}).json()
+    for p in (1,):
+        k = c.post("/api/scan/sample", json={"kind": "khata", "name": "khata_rahul_nov2026"}).json()
         print(f"KHATA{p}", k["method"], k["ocr_ms"], k["structure_ms"], [(e["name"], e["amount"], e["type"]) for e in k["data"]["entries"]])
         c.post("/api/scan/confirm", json={"kind": "khata", "data": k["data"]})
-    print("UDHAAR open_total", c.get("/api/udhaar").json()["open_total"], "(truth 14,200)")
+    print("UDHAAR open_total", c.get("/api/udhaar").json()["open_total"], "(truth 8,500)")
     for q in ["Thursday ko kitna kam padega aur kyun?", "Agar main chhota loan lun to kitna byaaj lagega?"]:
         t = time.time(); r = c.post("/api/ask", json={"text": q, "lang": "hi"}).json()
         print("\nASK", q, f"{int((time.time()-t)*1000)}ms", r.get("timings"), r.get("tools"))

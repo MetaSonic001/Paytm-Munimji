@@ -6,12 +6,13 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import sys
 import time
 
 import httpx
 
-B = "http://localhost:8000"
+B = os.getenv("MUNIMJI_URL", "http://localhost:8000")
 ok_all = True
 
 
@@ -30,19 +31,19 @@ def main():
     on = c.post("/api/onboard", json={"lang": "hi", "consent_aa": True}).json()
     step("onboard + AA consent raises coverage", on["coverage_after"]["score"] > on["coverage_before"],
          f"{on['coverage_before']} -> {on['coverage_after']['score']}")
-    t = time.time(); bill = c.post("/api/scan/sample", json={"kind": "bill", "name": "bill_shree_ganesh_distributors"}).json()
-    step("bill OCR", bill["data"].get("amount") == 29625, f"{bill['engine']}/{bill['method']} {int((time.time()-t)*1000)}ms data={bill['data']}")
+    t = time.time(); bill = c.post("/api/scan/sample", json={"kind": "bill", "name": "bill_shree_ganesh_handwritten"}).json()
+    step("bill OCR", bill["data"].get("amount") == 28214, f"{bill['engine']}/{bill['method']} {int((time.time()-t)*1000)}ms data={bill['data']}")
     cf = c.post("/api/scan/confirm", json={"kind": "bill", "data": bill["data"]}).json()
     sf = cf["forecast"]["shortfall"]
     step("shortfall appears after bill", bool(sf), json.dumps({k: sf[k] for k in ('date', 'gap_p50', 'gap_p80', 'probability')}) if sf else "")
     tot = 0
-    for name in ("khata_rahul_page1", "khata_rahul_page2"):
+    for name in ("khata_rahul_nov2026",):
         k = c.post("/api/scan/sample", json={"kind": "khata", "name": name}).json()
         ents = [e for e in k["data"]["entries"] if e.get("type") == "given"]
         tot += sum(e["amount"] for e in ents)
         step(f"khata OCR {name}", len(ents) >= 3, f"{k['engine']}/{k['method']} {k['ocr_ms']}ms entries={[(e['name'], e['amount']) for e in ents]}")
         c.post("/api/scan/confirm", json={"kind": "khata", "data": k["data"]})
-    u = c.get("/api/udhaar").json(); step("udhaar loaded", u["open_total"] > 10000, f"open_total={u['open_total']} (truth 14,200)")
+    u = c.get("/api/udhaar").json(); step("udhaar loaded", u["open_total"] == 8500, f"open_total={u['open_total']} (truth 8,500)")
     cash = c.post("/api/cash", json={"cash_in": 4200, "cash_out": 1500, "note": "milk"}).json()
     step("cash log raises coverage", cash["coverage"] >= 0.99, f"coverage={cash['coverage']}")
     p = c.post("/api/plan").json()

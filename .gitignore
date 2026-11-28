@@ -10,3 +10,5 @@ __pycache__/
 *.pyc
 mobile/.expo/
 *.log
+backend/static/ocr_cache/
+backend/.venv-vl/

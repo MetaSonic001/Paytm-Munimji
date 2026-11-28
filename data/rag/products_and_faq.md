@@ -1,12 +1,12 @@
 # Munimji products and FAQ
 
-## Chhota Credit: 7-day working capital (Sahyadri Finance, demo NBFC)
+## Chhota Credit: 7-day working capital (Sahyadri Finance)
 Amount ₹5,000 to ₹25,000. Tenor 7 days. APR 24%. Processing fee 1%. Repaid daily from Paytm settlements. Cooling-off 1 day. Prepayment free. Best for a short gap before a big supplier or rent payment.
 
-## Festival Stock-up Loan (Konkan Capital, demo NBFC)
+## Festival Stock-up Loan (Konkan Capital)
 Amount ₹20,000 to ₹1,00,000. Tenor 45 days. APR 21%. Processing fee 1.5%. Repaid daily from Paytm settlements. Cooling-off 1 day. Prepayment free after 7 days. Offered 2–3 weeks before big festivals, sized on last year's festival sales.
 
-## Merchant Business Loan: 12 months (Western India Bank, demo)
+## Merchant Business Loan: 12 months (Western India Bank)
 Amount ₹50,000 to ₹5,00,000. Tenor 12 months. APR 19.5%. Processing fee 2%. Daily EDI. Cooling-off 3 days. Prepayment fee 2%.
 
 ## What is coverage?

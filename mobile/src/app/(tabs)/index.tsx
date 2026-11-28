@@ -23,7 +23,7 @@ function Quick({ icon, label, sub, onPress }: { icon: any; label: string; sub: s
 
 export default function Home() {
   const insets = useSafeAreaInsets();
-  const { forecast, merchant, udhaar, activated, loading, error, refresh, payments } = useStore();
+  const { forecast, merchant, udhaar, activated, loading, error, refresh, payments, prefs, notes } = useStore();
   const [briefLoading, setBriefLoading] = useState(false);
   const p = merchant?.profile;
   const y = merchant?.money_map?.yesterday;
@@ -125,6 +125,28 @@ export default function Home() {
           </Card>
         ) : null}
 
+        {activated && prefs ? (
+          <Pressable onPress={() => router.push('/privacy')}>
+            <Card>
+              <Row style={{ gap: 10 }}>
+                <Ionicons name={!prefs.soundbox_on ? 'phone-portrait' : prefs.talking_now ? 'volume-high' : 'lock-closed'} size={22} color={C.navy} />
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontWeight: '800', color: C.text }}>{!prefs.soundbox_on ? 'Munimji: app only' : prefs.talking_now ? 'Soundbox may speak now' : 'Soundbox is private now'}</Text>
+                  <Sub>{prefs.summary}</Sub>
+                </View>
+                <Ionicons name="chevron-forward" size={20} color={C.muted} />
+              </Row>
+            </Card>
+          </Pressable>
+        ) : null}
+
+        {notes.length ? (
+          <Card tone="tint">
+            <Row style={{ gap: 8, marginBottom: 4 }}><Ionicons name="lock-closed" size={16} color={C.navy} /><Text style={{ fontWeight: '800', color: C.navy }}>Private messages from Munimji</Text></Row>
+            {notes.slice(0, 3).map((n, i) => <Sub key={i} style={{ marginTop: 6, color: C.text }}>{n.text}</Sub>)}
+          </Card>
+        ) : null}
+
         {y ? (
           <Card>
             <Sub>Yesterday's collection · {y.date}</Sub>
@@ -170,7 +192,7 @@ export default function Home() {
 
         <Pressable onLongPress={async () => { await api.reset(); refresh(); Alert.alert('Demo reset'); }}>
           <Text style={{ textAlign: 'center', color: '#9AA8B8', fontSize: 11, marginVertical: 18 }}>
-            Prototype · synthetic, calibrated data · long-press to reset demo
+            Munimji v1.0 · Paytm for Business
           </Text>
         </Pressable>
       </View>

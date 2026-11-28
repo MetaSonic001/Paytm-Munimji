@@ -22,7 +22,9 @@ def database_url() -> str:
     global _server
     if config.DATABASE_URL:
         return config.DATABASE_URL
+    import logging
     import pgserver
+    logging.getLogger("pgserver").setLevel(logging.WARNING)   # its INFO lines are noise; real problems still show
     config.PGDATA.mkdir(parents=True, exist_ok=True)
     _server = pgserver.get_server(str(config.PGDATA), cleanup_mode=None)
     return _server.get_uri()
@@ -76,6 +78,7 @@ CREATE TABLE IF NOT EXISTS state(
   merchant_id text PRIMARY KEY, activated bool DEFAULT false, lang text DEFAULT 'hi',
   bank_balance real, cash_in_hand real, consents jsonb DEFAULT '{}', cash_logged_days int DEFAULT 0,
   updated_at timestamptz DEFAULT now());
+ALTER TABLE state ADD COLUMN IF NOT EXISTS prefs jsonb DEFAULT '{}';
 CREATE TABLE IF NOT EXISTS loans(
   loan_id text PRIMARY KEY, merchant_id text, lender text, principal real, outstanding real,
   daily_edi real, start_date date, status text DEFAULT 'active', kind text DEFAULT 'existing');

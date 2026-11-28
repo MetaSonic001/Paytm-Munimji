@@ -16,7 +16,7 @@ Origin: our first idea (an early-warning tool for Paytm's risk team) only saw Pa
 
 ## Demo scenario
 
-Rahul Sharma, **Rahul General Stores, Borivali West, Mumbai** (kirana). Today = Sat 28 Nov 2026 (post-Diwali dip). Rent ₹18,000 due 1 Dec, dairy ₹6,800 due 2 Dec, distributor ₹24,600 due 3 Dec. Daily Paytm loan repayment ₹950. Nine customers owe ₹14,200 udhaar. Munimji predicts Thursday 3 Dec will be ~₹8,000 short.
+Rahul Sharma, **Rahul General Stores, Borivali West, Mumbai** (kirana). Today = Sat 28 Nov 2026 (post-Diwali dip). Rent ₹18,000 due 1 Dec, dairy ₹8,990 due 2 Dec, distributor ₹28,214 (handwritten bill, due date assumed 3 Dec). Daily Paytm loan repayment ₹950. Five customers owe ₹8,500 udhaar (real handwritten khata page). Munimji predicts Thursday 3 Dec will be ~₹11,493 short (85%).
 
 ## Core User Flow
 
@@ -37,10 +37,16 @@ Rahul Sharma, **Rahul General Stores, Borivali West, Mumbai** (kirana). Today = 
 - 14-day forecast with shortfall probability and drivers
 - Plan with approvals; udhaar payment links; responsible credit offer (KFS, cooling-off)
 
-### Paytm / lender console (web)
-- Portfolio with diagnosis + SHAP reasons (seasonal, rain, device, QR diversion, temporary, genuine decline, growth)
-- Cases for human/lender decision with evidence pack
-- Impact (simulation, labelled) and live agent trace
+### Soundbox privacy
+- Munimji never speaks money or customer names in front of customers: only in the merchant's chosen "Munimji time" (default before opening and after closing), or after "Speak now". Otherwise a neutral line and the details on the phone. Chosen at onboarding, changeable in settings.
+
+### Paytm "Merchant Health" console (web, for Paytm risk ops and lending partners)
+Jobs, one view each:
+- Overview: book KPIs (sales, Paytm share, loan book, exposure at risk, borrowers missing EDI), sales by channel, triage result, missed repayments per day, live pilot merchant
+- Worklist: merchants needing a human, by priority (P1–P3), queue and owning team (lender review, cash-flow plan, device service, QR re-engagement, credit offer)
+- Merchant 360: sales by channel, repayment strip, diagnosis + SHAP, Munimji activity, responsible-lending check
+- Lender reviews: evidence pack and human decision; Model quality (backtest, diagnosis accuracy, voice evals, projected impact labelled as simulation); Audit log of agent tool calls
+- Sandbox badge: the book is synthetic (1,206 merchants, 408 loans) calibrated to public figures; presenter tools are tucked in the sidebar
 
 ## Scope
 

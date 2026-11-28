@@ -7,6 +7,7 @@ import { api } from '../lib/api';
 import { useStore } from '../lib/store';
 import { C, R } from '../lib/theme';
 import { Btn, Card, CoverageMeter, H, Pill, Row, Sub } from '../ui/kit';
+import { DEFAULT_SB, SbPrefs, SoundboxPrefsForm } from '../ui/SoundboxPrefs';
 
 const LANGS = [['hi', 'हिंदी'], ['mr', 'मराठी'], ['en', 'English'], ['gu', 'ગુજરાતી']];
 
@@ -16,22 +17,23 @@ export default function Onboard() {
   const [step, setStep] = useState(0);
   const [lang, setLang] = useState('hi');
   const [aa, setAa] = useState(true);
+  const [sb, setSb] = useState<SbPrefs>(DEFAULT_SB);
   const [busy, setBusy] = useState(false);
   const [cov, setCov] = useState<{ before: number; after: number } | null>(null);
 
   const activate = async () => {
     setBusy(true);
     try {
-      const r = await api.onboard(lang, aa);
+      const r = await api.onboard(lang, aa, sb);
       setCov({ before: r.coverage_before, after: r.coverage_after.score });
-      setStep(2); refresh();
+      setStep(3); refresh();
     } finally { setBusy(false); }
   };
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ padding: 20, paddingTop: insets.top + 16, paddingBottom: 40 }}>
       <Row style={{ justifyContent: 'space-between', marginBottom: 16 }}>
-        <Text style={{ fontSize: 13, fontWeight: '800', color: C.blue }}>STEP {step + 1} OF 3</Text>
+        <Text style={{ fontSize: 13, fontWeight: '800', color: C.blue }}>STEP {step + 1} OF 4</Text>
         <Pressable onPress={() => router.back()}><Ionicons name="close" size={26} color={C.muted} /></Pressable>
       </Row>
 
@@ -62,6 +64,15 @@ export default function Onboard() {
       )}
 
       {step === 1 && (
+        <View>
+          <Text style={{ fontSize: 26, fontWeight: '900', color: C.navy }}>Munimji kahaan bole?</Text>
+          <Sub style={{ marginTop: 6, fontSize: 14 }}>Where should Munimji talk to you? Your shop's money is private: it never talks about it in front of customers.</Sub>
+          <View style={{ marginTop: 10 }}><SoundboxPrefsForm value={sb} onChange={setSb} /></View>
+          <Btn title="Aage badhein · Continue" style={{ marginTop: 20 }} onPress={() => setStep(2)} />
+        </View>
+      )}
+
+      {step === 2 && (
         <View>
           <Text style={{ fontSize: 26, fontWeight: '900', color: C.navy }}>What can Munimji see?</Text>
           <Sub style={{ marginTop: 6, fontSize: 14 }}>You decide. You can switch any of these off later.</Sub>
@@ -95,7 +106,7 @@ export default function Onboard() {
         </View>
       )}
 
-      {step === 2 && cov && (
+      {step === 3 && cov && (
         <View>
           <Text style={{ fontSize: 26, fontWeight: '900', color: C.navy }}>Munimji is active ✨</Text>
           <Card style={{ marginTop: 18 }}>

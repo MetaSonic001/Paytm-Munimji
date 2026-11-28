@@ -1,0 +1,17 @@
+{
+  "source": "Real handwritten bill with a deliberate error: instant noodles 48 x 14 = 672, but 762 is written (overcharge of 90). Total 5,372 is the sum of the amounts as written.",
+  "supplier": "Jai Bhavani Traders",
+  "invoice_no": null,
+  "invoice_date": "2026-11-26",
+  "due_date": "2026-12-05",
+  "amount": 5372,
+  "gstin": null,
+  "expected_error": {"item": "Instant noodles 70g", "qty": 48, "rate": 14, "written": 762, "correct": 672, "overcharge": 90},
+  "items": [
+    {"name": "Instant noodles 70g", "qty": 48, "rate": 14, "amount": 762},
+    {"name": "Glucose biscuits 250g", "qty": 60, "rate": 25, "amount": 1500},
+    {"name": "Cola 750ml", "qty": 24, "rate": 40, "amount": 960},
+    {"name": "Potato chips 50g", "qty": 40, "rate": 20, "amount": 800},
+    {"name": "Washing powder 1kg", "qty": 10, "rate": 135, "amount": 1350}
+  ]
+}

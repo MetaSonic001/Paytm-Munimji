@@ -12,6 +12,7 @@ export default function Soundbox() {
   const [lines, setLines] = useState<Line[]>([]);
   const [count, setCount] = useState(0);
   const [gap, setGap] = useState<{ before: number; after: number; weekday: string } | null>(null);
+  const [priv, setPriv] = useState<any>(null);
   const [qr, setQr] = useState<{ url: string; img: string; customer: string; amount: number } | null>(null);
   const [hf, setHf] = useState<"off" | "listening" | "hearing" | "thinking" | "awake" | "speaking">("off");
   const [heard, setHeard] = useState<string>("");
@@ -53,9 +54,12 @@ export default function Soundbox() {
       else setQr(null);
     } catch {}
   };
-  useEffect(() => { loadQr(); }, []);
+  const loadPriv = () => get("/api/prefs").then(setPriv).catch(() => {});
+  useEffect(() => { loadQr(); loadPriv(); }, []);
 
   useEvents((e) => {
+    if (e.type === "connected") { loadQr(); loadPriv(); }   // also after a backend restart
+    if (e.type === "prefs_updated" || e.type === "activated" || e.type === "demo_reset") loadPriv();
     if (e.type === "soundbox") {
       const p = e.payload;
       if (p.kind === "payment") {
@@ -132,7 +136,7 @@ export default function Soundbox() {
   };
   const briefing = async () => {
     setLcd({ top: "MUNIMJI", main: "सुबह की बात" });
-    const b = await get("/api/briefing?lang=hi");
+    const b = await get("/api/briefing?lang=hi&device=soundbox");
     say("munimji", b.text);
     if (b.audio_url) enqueue([b.audio_url]);
   };
@@ -165,9 +169,15 @@ export default function Soundbox() {
             {/* buttons */}
             <div className="mt-4 flex justify-center gap-3">
               <button onClick={briefing} disabled={!on} className="rounded-full bg-blue px-4 py-2 text-sm font-bold text-white disabled:opacity-40">🎙 Munimji</button>
-              <button onClick={() => post("/api/soundbox/test?amount=100")} disabled={!on} className="rounded-full bg-[#263247] px-4 py-2 text-sm font-bold disabled:opacity-40">Test ₹100</button>
             </div>
           </div>
+          {priv ? (
+            <div className={`mt-4 flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold ${!priv.soundbox_on ? "bg-white/10 text-[#8fa3bf]" : priv.talking_now ? "bg-[#3ddc84]/15 text-[#3ddc84]" : "bg-[#f5a524]/15 text-[#f5c46b]"}`}>
+              <span>{!priv.soundbox_on ? "🔕" : priv.talking_now ? "🔊" : "🔒"}</span>
+              {!priv.soundbox_on ? "Munimji: app only" : priv.talking_now ? "Munimji time: may speak money details" : `Private: money talk only ${priv.soundbox.talk_times.map((t: string[]) => t.join("–")).join(", ") || "on the phone"}`}
+            </div>
+          ) : null}
+          {on && <button onClick={() => post("/api/soundbox/test?amount=100")} className="mt-3 text-xs text-[#8fa3bf] underline-offset-2 hover:underline">Simulate a ₹100 walk-in payment</button>}
           {!on && (
             <button onClick={power} className="mt-6 rounded-full bg-blue px-8 py-3 text-lg font-extrabold shadow-lg">⏻ Power on (enable sound)</button>
           )}
@@ -199,30 +209,30 @@ export default function Soundbox() {
               <div className="mt-3 flex items-center gap-4">
                 <img src={qr.img} alt="pay link QR" className="h-40 w-40 rounded-lg border border-line" />
                 <div>
-                  <div className="text-xs font-bold text-blue">UDHAAR PAYMENT LINK</div>
+                  <div className="text-xs font-bold text-blue">PAYMENT REQUEST</div>
                   <div className="text-lg font-black">{qr.customer}</div>
                   <div className="text-2xl font-black text-navy">{inr(qr.amount)}</div>
-                  <div className="mt-1 text-xs text-muted">Scan with your phone camera to pay this udhaar (demo, no real money).</div>
+                  <div className="mt-1 text-xs text-muted">Scan with your phone camera to clear this due.</div>
                 </div>
               </div>
             ) : (
-              <div className="mt-3 rounded-xl bg-tint p-4 text-sm text-navy">Payment-link QR appears here after Rahul approves Munimji&apos;s udhaar plan.</div>
+              <div className="mt-3 rounded-xl bg-tint p-4 text-sm text-navy">No pending payment requests. When Rahul sends a customer a request for their dues, its QR shows here.</div>
             )}
           </div>
           {gap && (
             <div key={gap.after} className="pop rounded-3xl bg-white p-5 text-ink shadow-2xl">
-              <div className="text-xs font-bold text-muted">MUNIMJI · {gap.weekday.toUpperCase()} CASH GAP (LIVE)</div>
+              <div className="text-xs font-bold text-muted">{gap.weekday.toUpperCase()}&apos;S CASH GAP · UPDATED JUST NOW</div>
               <div className="mt-1 flex items-baseline gap-3">
                 <span className="text-2xl font-bold text-muted line-through">{inr(gap.before)}</span>
                 <span className="text-2xl">→</span>
                 <span className={`text-4xl font-black ${gap.after > 0 ? "text-danger" : "text-success"}`}>{gap.after > 0 ? inr(gap.after) : "SAFE ✓"}</span>
               </div>
-              <div className="mt-1 text-xs text-muted">Payment verified → ledger updated → forecast recomputed</div>
+              <div className="mt-1 text-xs text-muted">Payment confirmed, ledger updated and forecast recalculated.</div>
             </div>
           )}
           <div className="rounded-3xl bg-white/5 p-5 ring-1 ring-white/10">
-            <div className="text-xs font-bold tracking-widest text-[#8fa3bf]">LIVE · WHAT THE SOUNDBOX SAID</div>
-            {lines.length === 0 && <div className="mt-3 text-sm text-[#8fa3bf]">Waiting for payments…</div>}
+            <div className="text-xs font-bold tracking-widest text-[#8fa3bf]">ANNOUNCEMENTS</div>
+            {lines.length === 0 && <div className="mt-3 text-sm text-[#8fa3bf]">Payments and Munimji&apos;s replies appear here as the Soundbox speaks them.</div>}
             {lines.map((l, i) => (
               <div key={i} className={`mt-3 ${i === 0 ? "pop" : "opacity-70"}`}>
                 <div className="text-[11px] text-[#8fa3bf]">{l.at} · {l.who === "soundbox" ? "🔊 Soundbox" : "🧮 Munimji"}</div>

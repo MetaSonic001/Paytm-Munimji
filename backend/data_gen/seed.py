@@ -49,15 +49,16 @@ def products():
 def reset_demo():
     """Rahul's state as of Sat 28 Nov 2026, 9 am: before activating Munimji."""
     mid = config.DEMO_MERCHANT
-    for t in ("payables", "udhaar", "cash_ledger", "payment_links", "actions", "events", "documents", "loans", "cases"):
+    for t in ("payables", "udhaar", "cash_ledger", "payment_links", "actions", "events", "documents", "cases"):
         db.ex(f"DELETE FROM {t}")
+    db.ex("DELETE FROM loans WHERE loan_id NOT LIKE 'L_M1%%'")   # keep the portfolio loan book (data_gen.enrich)
     db.ex("DELETE FROM state")
     for r in db.q("SELECT merchant_id, lang FROM merchants WHERE is_demo=1"):
         db.ex("INSERT INTO state(merchant_id, lang, bank_balance, cash_in_hand, consents) VALUES(%s,%s,%s,%s,%s)",
               (r["merchant_id"], r["lang"], 9800 if r["merchant_id"] == mid else 40000, 4200 if r["merchant_id"] == mid else 6000,
                db.jdump({})))
         db.ex("INSERT INTO loans VALUES(%s,%s,%s,%s,%s,%s,%s,'active','existing')",
-              (f"L_{r['merchant_id']}", r["merchant_id"], "Western India Bank (demo)", 150000, 96000, 950,
+              (f"L_{r['merchant_id']}", r["merchant_id"], "Western India Bank", 150000, 96000, 950,
                D - timedelta(days=120)))
     db.kv_set(f"daily_expense:{mid}", 8600)
     pay = [("Shop rent: Mr. Kulkarni", "rent", 18000, D + timedelta(days=3), False),
@@ -117,6 +118,7 @@ def main(full: bool):
     db.init_schema()
     if full:
         load_tables(); products()
+        from data_gen import enrich; print("enrich", enrich.run())
         from app.services import diagnosis
         print("diagnosis", {k: v for k, v in diagnosis.train_and_diagnose().items() if k != "tree_rules"})
         rag(); impact_sim()

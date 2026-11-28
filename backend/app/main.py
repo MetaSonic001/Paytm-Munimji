@@ -10,7 +10,7 @@ import shutil
 import threading
 import time
 import uuid
-from datetime import date
+from datetime import date, timedelta
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.concurrency import run_in_threadpool
@@ -20,7 +20,7 @@ from pydantic import BaseModel
 
 from . import agent, config, db, events, tools
 from .mcp_server import TokenAuth, mcp
-from .services import diagnosis, forecast, intent, llm, ocr, voice
+from .services import diagnosis, forecast, intent, llm, ocr, privacy, voice
 from .util import inr
 
 HI_DAYS = {"Mon": "सोमवार", "Tue": "मंगलवार", "Wed": "बुधवार", "Thu": "गुरुवार", "Fri": "शुक्रवार", "Sat": "शनिवार", "Sun": "रविवार"}
@@ -29,23 +29,44 @@ M = config.DEMO_MERCHANT
 
 
 def _warm():
-    for fn in (lambda: forecast.cash_forecast(M), lambda: __import__("app.services.rag", fromlist=["x"]).search("loan"),
-               lambda: ocr._ocria(str(config.DATA / "docs" / "bills" / "bill_om_sai_dairy.jpg"))):
+    """Pre-load models/caches, then print one checklist so you know at a glance if the demo is safe."""
+    checks: list[tuple[str, bool, str]] = [("Groq key", bool(config.GROQ_API_KEY), "found" if config.GROQ_API_KEY else "set GROQ_API_KEY in .env")]
+
+    def step(name, fn, ok_text=lambda r: ""):
+        t = time.time()
         try:
-            fn()
+            r = fn()
+            checks.append((name, True, f"{time.time() - t:4.1f} s   {ok_text(r)}".rstrip()))
         except Exception as e:
-            print("warmup:", type(e).__name__, e)
-    for lg, txt in GREET.items():   # instant "जी, बोलिए?" on wake
-        try:
+            checks.append((name, False, f"{type(e).__name__}: {str(e)[:80]}"))
+
+    step("Database + forecast", lambda: forecast.cash_forecast(M),
+         lambda f: f"Rahul's gap {inr(f['shortfall']['gap_p50'])}" if f.get("shortfall")
+         else "fresh demo (gap appears after the bill scan)")
+    step("Knowledge search", lambda: __import__("app.services.rag", fromlist=["x"]).search("loan"))
+    step("Bill/khata reader", lambda: ocr._ocria(str(config.DATA / "docs" / "bills" / "bill_shree_ganesh_handwritten.jpg")))
+
+    def _voice():
+        for lg, txt in GREET.items():   # instant "जी, बोलिए?" on wake
             voice.tts(txt, lg)
-        except Exception as e:
-            print("warmup tts:", e)
-    for hi, en in intent.GUARD_REPLIES.values():
-        try:
+        for hi, en in intent.GUARD_REPLIES.values():
             voice.tts(hi, "hi")
-        except Exception:
-            pass
-    print("warmup done")
+    step("Voice (Edge TTS)", _voice)
+
+    bad = [c for c in checks if not c[1]]
+    ip = config.lan_ip()
+    out = ["", "  Startup checks"]
+    out += [f"    {'OK  ' if ok else 'FAIL'}  {name:<21}{note}" for name, ok, note in checks]
+    out += ["", "  READY: safe to demo" if not bad else f"  NOT READY: {len(bad)} check(s) failed, see above", "",
+            "  On this laptop",
+            "    Soundbox   http://localhost:3000/soundbox",
+            "    Console    http://localhost:3000/console",
+            "    API docs   http://localhost:8000/docs",
+            "  On phones (same Wi-Fi or hotspot as this laptop)",
+            f"    Soundbox   http://{ip}:3000/soundbox",
+            f"    App        Expo Go, scan the QR in the Expo window (talks to http://{ip}:8000)",
+            ""]
+    print("\n".join(out), flush=True)
 
 
 @contextlib.asynccontextmanager
@@ -58,6 +79,8 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Munimji API", lifespan=lifespan)
+from .console import router as console_router  # noqa: E402
+app.include_router(console_router)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 app.mount("/static", StaticFiles(directory=str(config.STATIC)), name="static")
 
@@ -105,6 +128,17 @@ def merchant():
 class Onboard(BaseModel):
     lang: str = "hi"
     consent_aa: bool = True
+    soundbox: bool = True                 # Munimji on the Soundbox too, or app only
+    preset: str = "shop_closed"           # when the Soundbox may speak money details: shop_closed | anytime | never
+    answers: str = "phone"                # wake-word questions outside those times: phone | aloud
+    payment_updates: str = "amount_only"  # after udhaar is paid: amount_only | detail
+
+
+class Prefs(BaseModel):
+    soundbox: bool | None = None
+    preset: str | None = None
+    answers: str | None = None
+    payment_updates: str | None = None
 
 
 @app.post("/api/onboard")
@@ -114,10 +148,41 @@ def onboard(b: Onboard):
     cons = {"paytm": True, "aa_bank": b.consent_aa, "purpose": "Cash-flow forecast & offers", "valid_days": 180,
             "granted_at": time.strftime("%Y-%m-%d %H:%M"), "last_sync": datetime.now().isoformat(timespec="seconds")}
     db.ex("UPDATE state SET activated=true, lang=%s, consents=%s WHERE merchant_id=%s", (b.lang, db.jdump(cons), M))
+    pv = privacy.save(M, {"channels": {"app": True, "soundbox": b.soundbox},
+                          "soundbox": {"preset": b.preset, "answers": b.answers, "payment_updates": b.payment_updates, "speak_until": None}})
+    events.emit("prefs_updated", pv, M)
     after = forecast.coverage(M)
     events.trace("consent: Account Aggregator (bank)", {"purpose": cons["purpose"], "valid_days": 180}, via="aa")
     events.emit("activated", {"coverage_before": before, "coverage_after": after["score"]}, M)
-    return {"coverage_before": before, "coverage_after": after, "consent": cons}
+    return {"coverage_before": before, "coverage_after": after, "consent": cons, "privacy": pv}
+
+
+@app.get("/api/prefs")
+def get_prefs():
+    return privacy.status(M)
+
+
+@app.post("/api/prefs")
+def set_prefs(b: Prefs):
+    upd = {"channels": {}, "soundbox": {}}
+    if b.soundbox is not None:
+        upd["channels"]["soundbox"] = b.soundbox
+    for k in ("preset", "answers", "payment_updates"):
+        if getattr(b, k) is not None:
+            upd["soundbox"][k] = getattr(b, k)
+    if b.preset:
+        upd["soundbox"]["talk_times"] = privacy.PRESETS.get(b.preset, privacy.PRESETS["shop_closed"])
+    st = privacy.save(M, upd)
+    events.emit("prefs_updated", st, M)
+    return st
+
+
+@app.post("/api/prefs/speak-now")
+def prefs_speak_now(minutes: int = 30):
+    """'Customers have left': let the Soundbox speak money details for the next N minutes."""
+    st = privacy.speak_now(M, minutes)
+    events.emit("prefs_updated", st, M)
+    return st
 
 
 @app.get("/api/forecast")
@@ -126,9 +191,17 @@ def get_forecast():
 
 
 @app.get("/api/briefing")
-async def briefing(lang: str = "hi"):
+async def briefing(lang: str = "hi", device: str = "app"):
     f = await run_in_threadpool(forecast.cash_forecast, M)
     text = briefing_text(f, lang)
+    if device == "soundbox":
+        d = privacy.decide(M, "proactive")
+        if d != "speak":
+            events.emit("munimji_note", {"text": text, "why": "Briefing sent to your phone (outside Munimji time)"}, M)
+            if d == "off":
+                return {"text": "", "audio_url": None, "shortfall": None, "private": True}
+            text = privacy.DISCREET.get(lang, privacy.DISCREET["hi"])
+            return {"text": text, "audio_url": await voice.tts_async(text, lang), "shortfall": None, "private": True}
     url = None
     with contextlib.suppress(Exception):
         url = await voice.tts_async(text, lang)
@@ -238,14 +311,16 @@ def confirm(b: Confirm):
             n += 1
     else:
         d = b.data
-        exists = db.q1("SELECT id FROM payables WHERE merchant_id=%s AND payee=%s AND amount=%s", (M, d["supplier"], d["amount"]))
+        exists = db.q1("SELECT id FROM payables WHERE merchant_id=%s AND lower(payee)=lower(%s) AND amount=%s", (M, d["supplier"], d["amount"]))
         if not exists:
             db.ex("INSERT INTO payables(merchant_id,payee,kind,amount,due_date,flexible,source,meta) "
                   "VALUES(%s,%s,'supplier',%s,%s,true,'bill_scan',%s)",
-                  (M, d["supplier"], d["amount"], d["due_date"], db.jdump({"invoice_no": d.get("invoice_no")})))
+                  (M, d["supplier"], d["amount"], d.get("due_date") or str(config.DEMO_TODAY + timedelta(days=5)),
+                   db.jdump({"invoice_no": d.get("invoice_no"), "items": d.get("items"),
+                             "due_date_assumed": d.get("due_date_assumed", not d.get("due_date"))})))
             n = 1
     events.emit("forecast_updated", {"reason": f"{b.kind} confirmed ({n} items)"}, M)
-    return {"added": n, "forecast": forecast.cash_forecast(M)}
+    return {"added": n, "already_known": n == 0 and b.kind == "bill", "forecast": forecast.cash_forecast(M)}
 
 
 # ---------------- voice / ask ----------------
@@ -400,7 +475,13 @@ async def voice_wake(file: UploadFile = File(...), device: str = Form("soundbox"
     timings["stt_ms"] = s["ms"]
     if not s["text"]:
         return {"ignored": True, "transcript": ""}
+    if device == "soundbox" and privacy.decide(M, "answer") == "off":
+        return {"ignored": True, "transcript": s["text"], "why": "Munimji is set to app only"}
     res = await respond(s["text"], lang, timings, device=device, wake_mode=True, heard_lang=s["lang"])
+    if device == "soundbox" and not res.get("ignored") and res.get("intent") != "greet" and privacy.decide(M, "answer") == "discreet":
+        events.emit("munimji_note", {"text": res["reply"], "heard": s["text"], "why": "Answer sent to your phone (outside Munimji time)"}, M)
+        line = privacy.ANSWER_SENT.get(res.get("lang", lang), privacy.ANSWER_SENT["hi"])
+        res = {**res, "reply": line, "audio_url": stream_url(line, res.get("lang", lang)), "private": True}
     timings["total_ms"] = int((time.time() - t0) * 1000)
     if not res.get("ignored"):
         events.emit("munimji_said", {"heard": s["text"], "reply": res["reply"], "route": res["route"], "ms": timings["total_ms"]})
@@ -491,9 +572,14 @@ async def _announce(r: dict):
     else:
         munim = f"{first} जी का उधार जमा हुआ। अगले चौदह दिन कोई कमी नहीं।"
     u1 = await voice.tts_async(ann, "hi", voice.SOUNDBOX_VOICE)
+    say_detail = privacy.decide(M, "payment_detail") == "speak"
     events.emit("soundbox", {"kind": "payment", "amount": r["amount"], "customer": r["customer"], "text": ann,
-                             "munimji_text": munim, "audio": [u1, stream_url(munim, "hi")], "gap_before": r.get("gap_before"),
-                             "gap_after": r.get("gap_after"), "weekday": r.get("weekday")}, M)
+                             "munimji_text": munim if say_detail else None,
+                             "audio": [u1, stream_url(munim, "hi")] if say_detail else [u1],
+                             "private": not say_detail, "gap_before": r.get("gap_before") if say_detail else None,
+                             "gap_after": r.get("gap_after") if say_detail else None, "weekday": r.get("weekday") if say_detail else None}, M)
+    if not say_detail:   # names and debts never spoken in front of customers: the update goes to the phone only
+        events.emit("munimji_note", {"text": munim, "why": "Soundbox kept it private (customers may be around)"}, M)
     events.emit("forecast_updated", {"reason": f"{r['customer']} paid {amt}"}, M)
 
 
@@ -519,16 +605,6 @@ def portfolio():
     total = sum(c["n"] for c in counts)
     return {"total": total, "counts": counts, "demo": demo, "flagged_sample": sample,
             "no_action_share": round(sum(c["n"] for c in counts if c["diagnosis"] in ("healthy", "seasonal")) / max(total, 1), 3)}
-
-
-@app.get("/api/console/merchant/{mid}")
-def console_merchant(mid: str):
-    d = diagnosis.get(mid)
-    if not d:
-        raise HTTPException(404)
-    s = db.q("SELECT date, total_amt, paytm_amt, other_upi_amt+card_amt AS other_digital, cash_amt, device_online, edi_failed "
-             "FROM daily_flows WHERE merchant_id=%s ORDER BY date DESC LIMIT 70", (mid,))
-    return {"diagnosis": d, "series": list(reversed([{**x, "date": str(x["date"])} for x in s]))}
 
 
 @app.get("/api/console/cases")

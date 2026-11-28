@@ -1,0 +1,202 @@
+[
+ {
+  "doc": "bill_shree_ganesh_handwritten",
+  "method": "two-reader",
+  "ms": 12672,
+  "supplier": "Shree Ganesh Distributors (1.00)",
+  "supplier_ok": true,
+  "total_ok": true,
+  "due_ok": true,
+  "due": "2026-12-03 assumed=True",
+  "items": "8/8",
+  "invoice_no_ok": true,
+  "checks": {
+   "lines_ok": true,
+   "bad_lines": [],
+   "items_sum": 28214,
+   "tax": 0,
+   "discount": 0,
+   "sum_matches_total": true,
+   "ocr_saw_total": true
+  },
+  "no_false_alarm": true
+ },
+ {
+  "doc": "khata_rahul_nov2026",
+  "method": "two-reader",
+  "ms": 2484,
+  "rows": [
+   {
+    "truth": "Sanjay Kadam 800 paid",
+    "read": "Shankar Angan 800 paid",
+    "amount_ok": true,
+    "type_ok": true,
+    "name_ok": false,
+    "flagged": true
+   },
+   {
+    "truth": "Rekha Pawar 1150 paid",
+    "read": "Hesha Patnar 1150 paid",
+    "amount_ok": true,
+    "type_ok": true,
+    "name_ok": false,
+    "flagged": true
+   },
+   {
+    "truth": "Ramesh Patil 2400 given",
+    "read": "Ramesh Patil 2400 given",
+    "amount_ok": true,
+    "type_ok": true,
+    "name_ok": true,
+    "flagged": true
+   },
+   {
+    "truth": "Sunil Jadhav 1850 given",
+    "read": "Rutvein Aadhav 1850 given",
+    "amount_ok": true,
+    "type_ok": true,
+    "name_ok": false,
+    "flagged": true
+   },
+   {
+    "truth": "Meena Shah 1200 given",
+    "read": "Meena Rathe 1200 given",
+    "amount_ok": true,
+    "type_ok": true,
+    "name_ok": false,
+    "flagged": true
+   },
+   {
+    "truth": "Arif Khan 2100 given",
+    "read": "Aniruddh Khan 2100 given",
+    "amount_ok": true,
+    "type_ok": true,
+    "name_ok": false,
+    "flagged": true
+   },
+   {
+    "truth": "Priya Nair 950 given",
+    "read": "Priya Nair 950 given",
+    "amount_ok": true,
+    "type_ok": true,
+    "name_ok": true,
+    "flagged": true
+   }
+  ],
+  "amounts": "7/7",
+  "paid_rows": "7/7",
+  "names": "2/7",
+  "wrong_names_not_flagged": [],
+  "open_total": "8500 vs written 8500",
+  "open_total_ok": true,
+  "extra_rows": 0
+ },
+ {
+  "doc": "bill_om_sai_dairy",
+  "method": "two-reader",
+  "ms": 2964,
+  "supplier": "OM SAI DAIRY & FARM PRODUCTS (1.00)",
+  "supplier_ok": true,
+  "total_ok": true,
+  "due_ok": true,
+  "due": "2026-12-02 assumed=False",
+  "items": "4/4",
+  "invoice_no_ok": true,
+  "checks": {
+   "lines_ok": true,
+   "bad_lines": [],
+   "items_sum": 8850,
+   "tax": 140,
+   "discount": 0,
+   "sum_matches_total": true,
+   "ocr_saw_total": false
+  },
+  "no_false_alarm": true
+ },
+ {
+  "doc": "khata_rahul_nov2026_page2",
+  "method": "two-reader",
+  "ms": 3436,
+  "rows": [
+   {
+    "truth": "Vikas Gupta 1600 given",
+    "read": "Vikas Gupta 1600 given",
+    "amount_ok": true,
+    "type_ok": true,
+    "name_ok": true,
+    "flagged": true
+   },
+   {
+    "truth": "Kavita More 1300 given",
+    "read": "Kavita More 1300 given",
+    "amount_ok": true,
+    "type_ok": true,
+    "name_ok": true,
+    "flagged": false
+   },
+   {
+    "truth": "Salim Khan 700 paid",
+    "read": "Salim Khan 700 paid",
+    "amount_ok": true,
+    "type_ok": true,
+    "name_ok": true,
+    "flagged": true
+   },
+   {
+    "truth": "Deepak Joshi 1500 given",
+    "read": "Deepak Joshi 1500 given",
+    "amount_ok": true,
+    "type_ok": true,
+    "name_ok": true,
+    "flagged": false
+   },
+   {
+    "truth": "Anita Desai 1300 given",
+    "read": "Anita Desai 1300 given",
+    "amount_ok": true,
+    "type_ok": true,
+    "name_ok": true,
+    "flagged": true
+   },
+   {
+    "truth": "Sagar Bhosale 650 given",
+    "read": "Sangar Bhosale 650 given",
+    "amount_ok": true,
+    "type_ok": true,
+    "name_ok": false,
+    "flagged": true
+   }
+  ],
+  "amounts": "6/6",
+  "paid_rows": "6/6",
+  "names": "5/6",
+  "wrong_names_not_flagged": [],
+  "open_total": "6350 vs written 6350",
+  "open_total_ok": true,
+  "extra_rows": 0
+ },
+ {
+  "doc": "bill_jai_bhavani_traders",
+  "method": "two-reader",
+  "ms": 2554,
+  "supplier": "Jai Bhavani Traders (1.00)",
+  "supplier_ok": true,
+  "total_ok": true,
+  "due_ok": true,
+  "due": "2026-12-05 assumed=False",
+  "items": "5/5",
+  "invoice_no_ok": true,
+  "checks": {
+   "lines_ok": false,
+   "bad_lines": [
+    "Instant noodles 70g"
+   ],
+   "items_sum": 5372,
+   "tax": 0,
+   "discount": 0,
+   "sum_matches_total": true,
+   "ocr_saw_total": false
+  },
+  "error_caught": true
+ }
+]

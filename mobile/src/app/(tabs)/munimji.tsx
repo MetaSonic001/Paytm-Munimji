@@ -14,7 +14,7 @@ const ICON: Record<string, any> = { collect_udhaar: 'people', split_supplier: 's
 
 export default function Munimji() {
   const insets = useSafeAreaInsets();
-  const { forecast, refresh, setToast } = useStore();
+  const { forecast, refresh, setToast, resetKey } = useStore();
   const [why, setWhy] = useState(true);
   const [plan, setPlan] = useState<{ thread_id: string; plan: Plan } | null>(null);
   const [sel, setSel] = useState<number[]>([]);
@@ -22,6 +22,7 @@ export default function Munimji() {
   const [result, setResult] = useState<any>(null);
   const [err, setErr] = useState<string | null>(null);
   const sf = forecast?.shortfall;
+  React.useEffect(() => { setPlan(null); setResult(null); setSel([]); setErr(null); }, [resetKey]);
 
   const getPlan = async () => {
     setBusy('plan'); setErr(null); setResult(null);
@@ -73,7 +74,7 @@ export default function Munimji() {
           </Row>
           <ForecastChart days={forecast.days} shortDate={sf?.date} />
           <Sub style={{ marginTop: 8, fontSize: 11 }}>
-            {forecast.model} · festivals, salary week & Mumbai rain forecast included · {forecast.compute_ms} ms
+            Includes your bills, salary week, festivals and the Mumbai rain forecast.
           </Sub>
         </Card>
       ) : null}

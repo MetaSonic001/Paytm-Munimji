@@ -12,6 +12,17 @@ DATA = ROOT / "data"
 STATIC = BACKEND / "static"
 load_dotenv(ROOT / ".env")
 
+# Quiet, offline-friendly model loading: if Chronos-2 is already downloaded, don't phone Hugging Face on every start
+# (faster, no noisy HTTP logs, works without internet). Delete the cache or set HF_HUB_OFFLINE=0 to re-download.
+if (Path.home() / ".cache" / "huggingface" / "hub" / "models--amazon--chronos-2").exists():
+    os.environ.setdefault("HF_HUB_OFFLINE", "1")
+os.environ.setdefault("TRANSFORMERS_VERBOSITY", "error")
+os.environ.setdefault("TQDM_DISABLE", "1")   # hides the "Loading weights" progress bar
+os.environ.setdefault("TRANSFORMERS_NO_ADVISORY_WARNINGS", "1")
+import logging as _logging
+for _n in ("httpx", "huggingface_hub", "pgserver", "mcp"):
+    _logging.getLogger(_n).setLevel(_logging.WARNING)
+
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "").strip()
 GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 GROQ_FAST_MODEL = os.getenv("GROQ_FAST_MODEL", "openai/gpt-oss-20b")
@@ -46,6 +57,7 @@ def web_base_url() -> str:
 def public_base_url() -> str:
     return PUBLIC_BASE_URL or f"http://{lan_ip()}:8000"
 MCP_TOKEN = os.getenv("MCP_TOKEN", "munimji-demo-token")
+PORT = int(os.getenv("PORT", "8000"))   # the agent calls its own MCP server on this port
 
 DEMO_MERCHANT = "M_RAHUL"
 DEMO_TODAY = date.fromisoformat(os.getenv("DEMO_TODAY", "2026-11-28"))

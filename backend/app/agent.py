@@ -144,7 +144,7 @@ async def get_agent():
             from langchain_mcp_adapters.client import MultiServerMCPClient
             from langgraph.prebuilt import create_react_agent
             client = MultiServerMCPClient({"munimji": {
-                "url": "http://127.0.0.1:8000/mcp/", "transport": "streamable_http",
+                "url": f"http://127.0.0.1:{config.PORT}/mcp/", "transport": "streamable_http",
                 "headers": {"Authorization": f"Bearer {config.MCP_TOKEN}"}}})
             mcp_tools = await client.get_tools()
             keep = {"get_cash_forecast", "get_money_map", "get_udhaar", "get_payables", "get_loan", "get_credit_offers",

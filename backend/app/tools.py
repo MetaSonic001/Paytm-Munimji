@@ -245,7 +245,7 @@ def apply_credit(merchant_id: str, product_id: str, amount: float, action_id: in
     db.ex("UPDATE actions SET status='done', executed_at=now() WHERE id=%s", (action_id,))
     _t("apply_credit", t, via, lender=offer["lender"], amount=amount)
     events.emit("forecast_updated", {"reason": f"credit {inr(amount)} disbursed (cooling-off 1 day)"}, merchant_id)
-    return {"ok": True, "offer": offer, "note": "Lender approved (demo). Cooling-off: you can return it within 1 day, no penalty."}
+    return {"ok": True, "offer": offer, "note": "Lender approved. Cooling-off: you can return it within 1 day, no penalty."}
 
 
 def create_lender_case(merchant_id: str, title: str, via="app") -> dict:
@@ -258,9 +258,17 @@ def create_lender_case(merchant_id: str, title: str, via="app") -> dict:
 
 
 def soundbox_announce(merchant_id: str, text: str, kind: str = "info", via="app") -> dict:
-    events.emit("soundbox", {"text": text, "kind": kind}, merchant_id)
-    events.trace("soundbox_announce", {"text": text[:60]}, via=via)
-    return {"ok": True}
+    """Speaks on the shop's Soundbox only inside the merchant's Munimji time; otherwise a neutral line + the text to the phone."""
+    from .services import privacy
+    d = privacy.decide(merchant_id, "proactive")
+    if d != "speak":
+        events.emit("munimji_note", {"text": text, "why": "Kept off the Soundbox (customers may be around)"}, merchant_id)
+    if d == "speak":
+        events.emit("soundbox", {"text": text, "kind": kind}, merchant_id)
+    elif d == "discreet":
+        events.emit("soundbox", {"text": privacy.DISCREET["hi"], "kind": "discreet"}, merchant_id)
+    events.trace("soundbox_announce", {"text": text[:60], "privacy": d}, via=via)
+    return {"ok": True, "privacy": d}
 
 
 def pay_link(link_id: str) -> dict:

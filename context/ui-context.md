@@ -48,7 +48,9 @@ Mobile tokens live in `mobile/src/theme.ts`; web tokens in `web/app/globals.css`
 ## Layout Patterns
 
 - Mobile: navy header with greeting and Soundbox status → cards. Bottom tabs: Home, Munimji, Udhaar, Bolo (voice).
-- Web console: top bar, tabs (Merchants, Cases, Impact, Live trace), two-column detail.
+- Web console: left sidebar (Overview, Worklist, Lender reviews, Model quality, Audit log; presenter tools at the bottom), sticky top bar with "Sandbox" badge, hash routes (#worklist, #merchant/<id>). Light grey page (#f6f8fa), white bordered panels (rounded-xl, border-line), stat tiles, dense sortable-style tables.
+- Charts (web/components/charts.tsx, dependency-free SVG, per the dataviz rules): one y-axis, recessive grid, 2px lines, legend for >=2 series, crosshair tooltip, 7-day average default with a Daily toggle. Channel colours (validated, CVD-safe order): Paytm #2a78d6, other UPI/cards #eb6834, cash #1baf7a. Status colours with icon + label only: good #0ca30c, warning #fab219, serious #ec835a, critical #d03b3b, neutral #8a94a3. Indian number formats (₹ L / Cr).
+- Mobile forecast chart: ₹ axis, ₹0 line with shaded "short" zone, Today label, tap a day for plain-language amounts (likely, bad day, good day, payments due).
 - Soundbox: centered device, full-screen dark backdrop, "tap to power on" (audio unlock).
 - Pay page: Paytm-style checkout card, single "Pay" action.
 

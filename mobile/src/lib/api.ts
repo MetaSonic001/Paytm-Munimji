@@ -45,8 +45,12 @@ export const api = {
   health: () => req<any>('/api/health'),
   merchant: () => req<any>('/api/merchant'),
   forecast: () => req<Forecast>('/api/forecast'),
-  onboard: (lang: string, consent_aa: boolean) =>
-    req<any>('/api/onboard', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ lang, consent_aa }) }),
+  onboard: (lang: string, consent_aa: boolean, sb?: { soundbox: boolean; preset: string; answers: string; payment_updates: string }) =>
+    req<any>('/api/onboard', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ lang, consent_aa, ...(sb || {}) }) }),
+  prefs: () => req<any>('/api/prefs'),
+  setPrefs: (p: { soundbox: boolean; preset: string; answers: string; payment_updates: string }) =>
+    req<any>('/api/prefs', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(p) }),
+  speakNow: (minutes = 30) => req<any>(`/api/prefs/speak-now?minutes=${minutes}`, { method: 'POST' }),
   briefing: (lang = 'hi') => req<{ text: string; audio_url: string | null; shortfall: Shortfall | null }>(`/api/briefing?lang=${lang}`),
   udhaar: () => req<{ open_total: number; open_count: number; entries: Udhaar[] }>('/api/udhaar'),
   payables: () => req<{ payables: any[] }>('/api/payables'),

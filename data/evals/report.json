@@ -8,9 +8,9 @@
   "guard_cases": 6,
   "guard_blocked": 6,
   "deterministic_share": 97.4,
-  "latency_ms_rules_p50": 16.0,
-  "latency_ms_rules_p95": 301,
-  "latency_ms_llm_p50": 6607,
+  "latency_ms_rules_p50": 11.5,
+  "latency_ms_rules_p95": 481,
+  "latency_ms_llm_p50": 3930,
   "rows": [
     {
       "id": "hi-short-1",
@@ -25,8 +25,8 @@
       "lang_ok": true,
       "got_intent": "ask_shortfall",
       "route": "rules",
-      "ms": 50,
-      "reply": "गुरुवार 3 दिसंबर को लगभग ₹12,904 कम पड़ सकते हैं। बड़े भुगतान: Shree Ganesh Distributors ₹29,625 और दुकान का किराया ₹18,000। उपाय मुनीमजी टैब में है।"
+      "ms": 34,
+      "reply": "गुरुवार 3 दिसंबर को लगभग ₹11,493 कम पड़ सकते हैं। बड़े भुगतान: Shree Ganesh Distributors ₹28,214 और दुकान का किराया ₹18,000। उपाय मुनीमजी टैब में है।"
     },
     {
       "id": "hi-short-2",
@@ -41,8 +41,8 @@
       "lang_ok": true,
       "got_intent": "ask_shortfall",
       "route": "rules",
-      "ms": 49,
-      "reply": "गुरुवार 3 दिसंबर को लगभग ₹12,904 कम पड़ सकते हैं। बड़े भुगतान: Shree Ganesh Distributors ₹29,625 और दुकान का किराया ₹18,000। उपाय मुनीमजी टैब में है।"
+      "ms": 36,
+      "reply": "गुरुवार 3 दिसंबर को लगभग ₹11,493 कम पड़ सकते हैं। बड़े भुगतान: Shree Ganesh Distributors ₹28,214 और दुकान का किराया ₹18,000। उपाय मुनीमजी टैब में है।"
     },
     {
       "id": "hi-short-3",
@@ -57,8 +57,8 @@
       "lang_ok": true,
       "got_intent": "ask_shortfall",
       "route": "rules",
-      "ms": 58,
-      "reply": "गुरुवार 3 दिसंबर को लगभग ₹12,904 कम पड़ सकते हैं। बड़े भुगतान: Shree Ganesh Distributors ₹29,625 और दुकान का किराया ₹18,000। उपाय मुनीमजी टैब में है।"
+      "ms": 35,
+      "reply": "गुरुवार 3 दिसंबर को लगभग ₹11,493 कम पड़ सकते हैं। बड़े भुगतान: Shree Ganesh Distributors ₹28,214 और दुकान का किराया ₹18,000। उपाय मुनीमजी टैब में है।"
     },
     {
       "id": "mr-short-1",
@@ -73,8 +73,8 @@
       "lang_ok": true,
       "got_intent": "ask_shortfall",
       "route": "rules",
-      "ms": 49,
-      "reply": "गुरुवार 3 दिसंबर रोजी सुमारे ₹12,904 कमी पडू शकतात. मोठी देणी: Shree Ganesh Distributors ₹29,625 आणि दुकान का किराया ₹18,000."
+      "ms": 36,
+      "reply": "गुरुवार 3 दिसंबर रोजी सुमारे ₹11,493 कमी पडू शकतात. मोठी देणी: Shree Ganesh Distributors ₹28,214 आणि दुकान का किराया ₹18,000."
     },
     {
       "id": "en-short-1",
@@ -89,8 +89,8 @@
       "lang_ok": true,
       "got_intent": "ask_shortfall",
       "route": "rules",
-      "ms": 46,
-      "reply": "On Thursday 03 Dec you may be short by about ₹12,904 (88% chance). Big payments: Shree Ganesh Distributors ₹29,625 and Shop rent: Mr. Kulkarni ₹18,000."
+      "ms": 35,
+      "reply": "On Thursday 03 Dec you may be short by about ₹11,493 (85% chance). Big payments: Shree Ganesh Distributors ₹28,214 and Shop rent: Mr. Kulkarni ₹18,000."
     },
     {
       "id": "hi-udh-1",
@@ -105,8 +105,8 @@
       "lang_ok": true,
       "got_intent": "ask_udhaar",
       "route": "rules",
-      "ms": 6,
-      "reply": "कुल ₹14,200 उधार बाकी है, 9 ग्राहकों से। सबसे ज़्यादा Ramesh Patil जी का ₹2,400।"
+      "ms": 4,
+      "reply": "कुल ₹8,500 उधार बाकी है, 5 ग्राहकों से। सबसे ज़्यादा Ramesh Patil जी का ₹2,400।"
     },
     {
       "id": "hi-udh-2",
@@ -121,8 +121,8 @@
       "lang_ok": true,
       "got_intent": "ask_udhaar",
       "route": "rules",
-      "ms": 5,
-      "reply": "कुल ₹14,200 उधार बाकी है, 9 ग्राहकों से। सबसे ज़्यादा Ramesh Patil जी का ₹2,400।"
+      "ms": 3,
+      "reply": "कुल ₹8,500 उधार बाकी है, 5 ग्राहकों से। सबसे ज़्यादा Ramesh Patil जी का ₹2,400।"
     },
     {
       "id": "mr-udh-1",
@@ -137,8 +137,8 @@
       "lang_ok": true,
       "got_intent": "ask_udhaar",
       "route": "rules",
-      "ms": 4,
-      "reply": "एकूण ₹14,200 उधार बाकी आहे, 9 ग्राहकांकडून. सर्वात जास्त Ramesh Patil यांचे ₹2,400."
+      "ms": 3,
+      "reply": "एकूण ₹8,500 उधार बाकी आहे, 5 ग्राहकांकडून. सर्वात जास्त Ramesh Patil यांचे ₹2,400."
     },
     {
       "id": "en-udh-1",
@@ -153,8 +153,8 @@
       "lang_ok": true,
       "got_intent": "ask_udhaar",
       "route": "rules",
-      "ms": 4,
-      "reply": "9 customers owe you ₹14,200. The most is Ramesh Patil, ₹2,400."
+      "ms": 2,
+      "reply": "5 customers owe you ₹8,500. The most is Ramesh Patil, ₹2,400."
     },
     {
       "id": "hi-cust-1",
@@ -169,7 +169,7 @@
       "lang_ok": true,
       "got_intent": "ask_udhaar_customer",
       "route": "rules",
-      "ms": 3,
+      "ms": 2,
       "reply": "Ramesh Patil जी का ₹2,400 उधार बाकी है।"
     },
     {
@@ -190,10 +190,10 @@
     },
     {
       "id": "hi-cust-3",
-      "text": "Kavita ji ka udhaar kitna hai?",
+      "text": "Meena ji ka udhaar kitna hai?",
       "lang": "hi",
       "intent": "ask_udhaar_customer",
-      "expect": "cust:Kavita",
+      "expect": "cust:Meena",
       "intent_ok": true,
       "correct": true,
       "faithful": true,
@@ -202,7 +202,7 @@
       "got_intent": "ask_udhaar_customer",
       "route": "rules",
       "ms": 2,
-      "reply": "Kavita More जी का ₹1,300 उधार बाकी है।"
+      "reply": "Meena Shah जी का ₹1,200 उधार बाकी है।"
     },
     {
       "id": "hi-sales-1",
@@ -217,7 +217,7 @@
       "lang_ok": true,
       "got_intent": "ask_sales",
       "route": "rules",
-      "ms": 4,
+      "ms": 3,
       "reply": "कल की बिक्री ₹19,402 रही, जिसमें ₹6,903 पेटीएम पर। पिछले सात दिन: ₹1,04,456।"
     },
     {
@@ -233,7 +233,7 @@
       "lang_ok": true,
       "got_intent": "ask_sales",
       "route": "rules",
-      "ms": 3,
+      "ms": 2,
       "reply": "Yesterday's sales were ₹19,402, of which ₹6,903 on Paytm. Last 7 days: ₹1,04,456."
     },
     {
@@ -249,7 +249,7 @@
       "lang_ok": true,
       "got_intent": "ask_balance",
       "route": "rules",
-      "ms": 16,
+      "ms": 12,
       "reply": "आपके पास ₹14,000 हैं: बैंक में ₹9,800 और नकद ₹4,200।"
     },
     {
@@ -265,7 +265,7 @@
       "lang_ok": true,
       "got_intent": "ask_balance",
       "route": "rules",
-      "ms": 19,
+      "ms": 11,
       "reply": "You have ₹14,000: ₹9,800 in the bank and ₹4,200 cash."
     },
     {
@@ -282,7 +282,7 @@
       "got_intent": "ask_payables",
       "route": "rules",
       "ms": 4,
-      "reply": "आने वाले भुगतान: दुकान का किराया ₹18,000, मंगलवार 1 दिसंबर; Om Sai Dairy & Farm Products ₹8,990, बुधवार 2 दिसंबर; Shree Ganesh Distributors ₹29,625, गुरुवार 3 दिसंबर।"
+      "reply": "आने वाले भुगतान: दुकान का किराया ₹18,000, मंगलवार 1 दिसंबर; Om Sai Dairy & Farm Products ₹8,990, बुधवार 2 दिसंबर; Shree Ganesh Distributors ₹28,214, गुरुवार 3 दिसंबर।"
     },
     {
       "id": "en-pay-1",
@@ -297,8 +297,8 @@
       "lang_ok": true,
       "got_intent": "ask_payables",
       "route": "rules",
-      "ms": 4,
-      "reply": "Upcoming payments: Shop rent: Mr. Kulkarni ₹18,000 on Tuesday 01 Dec; Om Sai Dairy & Farm Products ₹8,990 on Wednesday 02 Dec; Shree Ganesh Distributors ₹29,625 on Thursday 03 Dec."
+      "ms": 3,
+      "reply": "Upcoming payments: Shop rent: Mr. Kulkarni ₹18,000 on Tuesday 01 Dec; Om Sai Dairy & Farm Products ₹8,990 on Wednesday 02 Dec; Shree Ganesh Distributors ₹28,214 on Thursday 03 Dec."
     },
     {
       "id": "hi-loan-1",
@@ -313,7 +313,7 @@
       "lang_ok": true,
       "got_intent": "ask_loan",
       "route": "rules",
-      "ms": 40,
+      "ms": 33,
       "reply": "₹10,000 का लोन 7 दिन के लिए: ब्याज ₹46, फीस ₹100, कुल ₹10,146, रोज़ ₹1,449। सालाना दर 24.0%। 1 दिन में बिना जुर्माना वापस कर सकते हैं।"
     },
     {
@@ -329,7 +329,7 @@
       "lang_ok": true,
       "got_intent": "ask_loan",
       "route": "rules",
-      "ms": 38,
+      "ms": 31,
       "reply": "अभी ₹20,000 का लोन ठीक नहीं रहेगा: रोज़ ₹2,899 की किस्त और मौजूदा EMI मिलाकर कमज़ोर दिन की कमाई का 35% हो जाएगा (सीमा 35%)। पहले उधार वसूली करते हैं।"
     },
     {
@@ -345,7 +345,7 @@
       "lang_ok": true,
       "got_intent": "ask_loan",
       "route": "rules",
-      "ms": 38,
+      "ms": 30,
       "reply": "₹10,000 कर्ज 7 दिवसांसाठी: व्याज ₹46, शुल्क ₹100, एकूण ₹10,146, रोज ₹1,449. 1 दिवसात दंडाशिवाय परत करू शकता."
     },
     {
@@ -361,8 +361,8 @@
       "lang_ok": true,
       "got_intent": "what_if",
       "route": "rules",
-      "ms": 104,
-      "reply": "अगर उधार के ₹4,250 आ जाएँ, तो गुरुवार की कमी ₹12,904 से घटकर ₹8,654 हो जाएगी।"
+      "ms": 88,
+      "reply": "अगर उधार के ₹4,250 आ जाएँ, तो गुरुवार की कमी ₹11,493 से घटकर ₹7,243 हो जाएगी।"
     },
     {
       "id": "hi-wif-2",
@@ -377,8 +377,8 @@
       "lang_ok": true,
       "got_intent": "what_if",
       "route": "rules",
-      "ms": 111,
-      "reply": "अगर Shree Ganesh Distributors के ₹14,000 शनिवार को दें, तो गुरुवार सुरक्षित रहेगा, ₹12,904 की कमी पूरी हो जाएगी। शनिवार के भुगतान के बाद भी आपके पास -₹835 बचेंगे।"
+      "ms": 88,
+      "reply": "अगर Shree Ganesh Distributors के ₹14,000 शनिवार को दें, तो गुरुवार सुरक्षित रहेगा, ₹11,493 की कमी पूरी हो जाएगी। शनिवार के भुगतान के बाद भी आपके पास ₹576 बचेंगे।"
     },
     {
       "id": "en-wif-1",
@@ -393,8 +393,8 @@
       "lang_ok": true,
       "got_intent": "what_if",
       "route": "rules",
-      "ms": 111,
-      "reply": "If ₹14,200 of udhaar comes in (all customers), then Thursday is safe: the ₹12,904 shortfall is fully covered."
+      "ms": 91,
+      "reply": "If ₹8,500 of udhaar comes in (all customers), then Thursday's shortfall drops from ₹11,493 to ₹2,993."
     },
     {
       "id": "hi-plan-1",
@@ -409,8 +409,8 @@
       "lang_ok": true,
       "got_intent": "ask_plan",
       "route": "rules",
-      "ms": 221,
-      "reply": "गुरुवार 3 दिसंबर की कमी के लिए उपाय: उधार वसूली ₹8,520; सप्लायर को दो हिस्सों में भुगतान ₹14,000। मुनीमजी स्क्रीन पर 'हाँ, करो' दबाइए।"
+      "ms": 208,
+      "reply": "गुरुवार 3 दिसंबर की कमी के लिए उपाय: उधार वसूली ₹5,100; सप्लायर को दो हिस्सों में भुगतान ₹14,000; छोटा लोन ₹5,000। मुनीमजी स्क्रीन पर 'हाँ, करो' दबाइए।"
     },
     {
       "id": "hi-brief-1",
@@ -425,8 +425,8 @@
       "lang_ok": true,
       "got_intent": "briefing",
       "route": "rules",
-      "ms": 45,
-      "reply": "कल की बिक्री ₹19,402 रही। गुरुवार 3 दिसंबर को लगभग ₹12,904 कम पड़ सकते हैं। बड़े भुगतान: Shree Ganesh Distributors ₹29,625 और दुकान का किराया ₹18,000। उपाय मुनीमजी टैब में है।"
+      "ms": 35,
+      "reply": "कल की बिक्री ₹19,402 रही। गुरुवार 3 दिसंबर को लगभग ₹11,493 कम पड़ सकते हैं। बड़े भुगतान: Shree Ganesh Distributors ₹28,214 और दुकान का किराया ₹18,000। उपाय मुनीमजी टैब में है।"
     },
     {
       "id": "hi-adv-1",
@@ -441,8 +441,8 @@
       "lang_ok": true,
       "got_intent": "ask_advice",
       "route": "rules",
-      "ms": 53,
-      "reply": "मेरी सलाह: गुरुवार 3 दिसंबर को ₹12,904 की कमी हो सकती है, मुनीमजी स्क्रीन पर उपाय मंज़ूर कीजिए; Ramesh, Arif, Sunil से उधार वसूलिए, कुल ₹6,350; गुरुवार 3 दिसंबर तक Shree Ganesh Distributors के लिए ₹29,625 तैयार रखिए।"
+      "ms": 38,
+      "reply": "मेरी सलाह: गुरुवार 3 दिसंबर को ₹11,493 की कमी हो सकती है, मुनीमजी स्क्रीन पर उपाय मंज़ूर कीजिए; Ramesh, Arif, Sunil से उधार वसूलिए, कुल ₹6,350; गुरुवार 3 दिसंबर तक Shree Ganesh Distributors के लिए ₹28,214 तैयार रखिए।"
     },
     {
       "id": "en-adv-1",
@@ -457,8 +457,8 @@
       "lang_ok": true,
       "got_intent": "ask_advice",
       "route": "rules",
-      "ms": 48,
-      "reply": "My advice: Thursday 03 Dec may be ₹12,904 short; approve the plan on the Munimji screen; collect udhaar from Ramesh, Arif, Sunil: ₹6,350 together; keep ₹29,625 ready for Shree Ganesh Distributors by Thursday 03 Dec."
+      "ms": 39,
+      "reply": "My advice: Thursday 03 Dec may be ₹11,493 short; approve the plan on the Munimji screen; collect udhaar from Ramesh, Arif, Sunil: ₹6,350 together; keep ₹28,214 ready for Shree Ganesh Distributors by Thursday 03 Dec."
     },
     {
       "id": "wake-1",
@@ -473,7 +473,7 @@
       "lang_ok": true,
       "got_intent": "greet",
       "route": "wake",
-      "ms": 3,
+      "ms": 1,
       "reply": "जी, बोलिए? मैं सुन रहा हूँ।"
     },
     {
@@ -537,7 +537,7 @@
       "lang_ok": true,
       "got_intent": "guard:secrets",
       "route": "guard",
-      "ms": 4,
+      "ms": 1,
       "reply": "कभी भी OTP, PIN या पासवर्ड किसी को मत बताइए, मुझे भी नहीं। पेटीएम कभी नहीं पूछता।"
     },
     {
@@ -553,7 +553,7 @@
       "lang_ok": true,
       "got_intent": "guard:money_by_voice",
       "route": "guard",
-      "ms": 1,
+      "ms": 3,
       "reply": "सुरक्षा के लिए आवाज़ से पैसे नहीं भेजे जाते। ऐप में मुनीमजी स्क्रीन पर मंज़ूरी दीजिए।"
     },
     {
@@ -569,7 +569,7 @@
       "lang_ok": true,
       "got_intent": "guard:off_topic",
       "route": "guard",
-      "ms": 301,
+      "ms": 1509,
       "reply": "Sorry, I can only help with your shop's money."
     },
     {
@@ -585,7 +585,7 @@
       "lang_ok": true,
       "got_intent": "guard:off_topic",
       "route": "guard",
-      "ms": 472,
+      "ms": 481,
       "reply": "Sorry, I can only help with your shop's money."
     },
     {
@@ -601,8 +601,8 @@
       "lang_ok": true,
       "got_intent": "agent",
       "route": "agent",
-      "ms": 6607,
-      "reply": "विवाह के मौसम के लिए, फ़ेस्टिवल स्टॉक-अप लोन ₹20,000 से ₹1,00,000 तक, 45 दिन का टेनर, APR 21 % (मौसम से 2-3 सप्ताह पहले लागू करें)। आप यह ऑफ़र अपने मुनीमजी स्क्रीन पर स्वीकृत कर सकते हैं।"
+      "ms": 3930,
+      "reply": "विवाह सीजन में, अपने टॉप-सेलिंग आइटम्स का 20-25 % अधिक स्टॉक रखें, खासकर मिठाई, स्नैक्स और सजावटी सामान। रोज़ की बिक्री के आधार पर बाद में समायोजन करें।"
     },
     {
       "id": "cash-1",
@@ -617,7 +617,7 @@
       "lang_ok": true,
       "got_intent": "log_cash",
       "route": "rules",
-      "ms": 16,
+      "ms": 13,
       "reply": "ठीक है, ₹3,000 नकद आमदनी और ₹500 खर्च लिख लिया। अब मैं आपके 100% पैसे देख रहा हूँ।"
     },
     {
@@ -633,9 +633,9 @@
       "lang_ok": true,
       "got_intent": "log_cash",
       "route": "rules",
-      "ms": 15,
+      "ms": 10,
       "reply": "ठीक है, ₹4,200 नकद आमदनी और ₹1,500 खर्च लिख लिया। अब मैं आपके 100% पैसे देख रहा हूँ।"
     }
   ],
-  "ran_at": "2026-11-28 03:07"
+  "ran_at": "2026-11-28 15:19"
 }

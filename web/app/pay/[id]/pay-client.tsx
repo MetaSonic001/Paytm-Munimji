@@ -54,7 +54,7 @@ export default function PayClient() {
             <button onClick={pay} disabled={stage === "paying"} className="mt-6 w-full rounded-xl bg-blue py-4 text-lg font-extrabold text-white disabled:opacity-60">
               {stage === "paying" ? "Processing…" : `Pay ${inr(link.amount)}`}
             </button>
-            <div className="mt-3 text-center text-[11px] text-muted">Demo payment · no real money moves · prototype for Paytm Build for India</div>
+            <div className="mt-3 text-center text-[11px] text-muted">Sandbox payment · no money is debited from your account</div>
           </div>
         )}
         {link && stage === "done" && (

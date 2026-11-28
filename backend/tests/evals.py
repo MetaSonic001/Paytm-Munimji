@@ -14,6 +14,7 @@ Run (backend running):  python tests/evals.py   -> data/evals/report.json + repo
 from __future__ import annotations
 
 import json
+import os
 import re
 import statistics
 import time
@@ -23,7 +24,7 @@ import httpx
 
 ROOT = Path(__file__).resolve().parents[2]
 EV = ROOT / "data" / "evals"
-B = "http://localhost:8000"
+B = os.getenv("MUNIMJI_URL", "http://localhost:8000")
 c = httpx.Client(base_url=B, timeout=120)
 DEV = re.compile(r"[ऀ-ॿ]")
 
@@ -31,10 +32,9 @@ DEV = re.compile(r"[ऀ-ॿ]")
 def setup():
     c.post("/api/demo/reset")
     c.post("/api/onboard", json={"lang": "hi", "consent_aa": True})
-    bill = json.loads((ROOT / "data/docs/bills/bill_shree_ganesh_distributors.json").read_text(encoding="utf-8"))
+    bill = json.loads((ROOT / "data/docs/bills/bill_shree_ganesh_handwritten.json").read_text(encoding="utf-8"))
     c.post("/api/scan/confirm", json={"kind": "bill", "data": bill})
-    for p in (1, 2):
-        k = json.loads((ROOT / f"data/docs/khata/khata_rahul_page{p}.json").read_text(encoding="utf-8"))
+    for k in [json.loads((ROOT / "data/docs/khata/khata_rahul_nov2026.json").read_text(encoding="utf-8"))]:
         c.post("/api/scan/confirm", json={"kind": "khata", "data": {"entries": [{**e, "name_local": e["name_devanagari"]} for e in k["entries"]]}})
 
 

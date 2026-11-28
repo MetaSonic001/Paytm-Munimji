@@ -78,10 +78,10 @@
  },
  {
   "id": "hi-cust-3",
-  "text": "Kavita ji ka udhaar kitna hai?",
+  "text": "Meena ji ka udhaar kitna hai?",
   "lang": "hi",
   "intent": "ask_udhaar_customer",
-  "expect": "cust:Kavita"
+  "expect": "cust:Meena"
  },
  {
   "id": "hi-sales-1",

@@ -1,13 +1,14 @@
 """The exact stage demo, scripted: plan what-ifs, udhaar-only approval, payments shrinking the gap live,
 voice what-ifs, and the stale-bank failure mode. Run with the backend up."""
 import json
+import os
 import sys
 from pathlib import Path
 
 import httpx
 
 ROOT = Path(__file__).resolve().parents[2]
-c = httpx.Client(base_url="http://localhost:8000", timeout=120)
+c = httpx.Client(base_url=os.getenv("MUNIMJI_URL", "http://localhost:8000"), timeout=120)
 ok = True
 
 
@@ -25,11 +26,10 @@ def ask(q):
 
 c.post("/api/demo/reset")
 c.post("/api/onboard", json={"lang": "hi", "consent_aa": True})
-bill = json.loads((ROOT / "data/docs/bills/bill_shree_ganesh_distributors.json").read_text(encoding="utf-8"))
+bill = json.loads((ROOT / "data/docs/bills/bill_shree_ganesh_handwritten.json").read_text(encoding="utf-8"))
 c.post("/api/scan/confirm", json={"kind": "bill", "data": bill})
-for p in (1, 2):
-    k = json.loads((ROOT / f"data/docs/khata/khata_rahul_page{p}.json").read_text(encoding="utf-8"))
-    c.post("/api/scan/confirm", json={"kind": "khata", "data": {"entries": [{**e, "name_local": e["name_devanagari"]} for e in k["entries"]]}})
+k = json.loads((ROOT / "data/docs/khata/khata_rahul_nov2026.json").read_text(encoding="utf-8"))
+c.post("/api/scan/confirm", json={"kind": "khata", "data": {"entries": [{**e, "name_local": e["name_devanagari"]} for e in k["entries"]]}})
 
 f = c.get("/api/forecast").json()
 gap0 = f["shortfall"]["gap_p50"]

@@ -2,8 +2,10 @@
 import { useEffect, useRef } from "react";
 
 // Backend runs on the same laptop: use whatever host this page was opened from (works on any Wi-Fi/hotspot).
+// `?apiport=8001` (testing only) points the page at a second backend without touching the running one.
+const apiPort = typeof window !== "undefined" ? (new URLSearchParams(window.location.search).get("apiport") || "8000").replace(/\D/g, "") : "8000";
 export const API = (process.env.NEXT_PUBLIC_API_URL ||
-  (typeof window !== "undefined" ? `${window.location.protocol}//${window.location.hostname}:8000` : "http://localhost:8000")).replace(/\/$/, "");
+  (typeof window !== "undefined" ? `${window.location.protocol}//${window.location.hostname}:${apiPort}` : "http://localhost:8000")).replace(/\/$/, "");
 
 export async function get<T = any>(path: string): Promise<T> {
   const r = await fetch(API + path, { cache: "no-store" });
@@ -33,8 +35,11 @@ export function useEvents(onEvent: (e: { type: string; payload: any; ts: string 
     let ws: WebSocket | null = null, alive = true, t: any;
     const open = () => {
       ws = new WebSocket(API.replace(/^http/, "ws") + "/ws");
+      const local = (type: string) => cb.current({ type, payload: null, ts: new Date().toISOString() });
+      // "connected" also fires after a reconnect, so pages can reload what they missed while the backend was down.
+      ws.onopen = () => local("connected");
       ws.onmessage = (m) => { try { cb.current(JSON.parse(m.data)); } catch {} };
-      ws.onclose = () => { if (alive) t = setTimeout(open, 1500); };
+      ws.onclose = () => { if (alive) { local("disconnected"); t = setTimeout(open, 1500); } };
     };
     open();
     return () => { alive = false; clearTimeout(t); ws?.close(); };

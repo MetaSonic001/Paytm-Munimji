@@ -1,0 +1,119 @@
+import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
+import React, { useState } from 'react';
+import { Pressable, ScrollView, Switch, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { api } from '../lib/api';
+import { useStore } from '../lib/store';
+import { C, R } from '../lib/theme';
+import { Btn, Card, CoverageMeter, H, Pill, Row, Sub } from '../ui/kit';
+
+const LANGS = [['hi', 'हिंदी'], ['mr', 'मराठी'], ['en', 'English'], ['gu', 'ગુજરાતી']];
+
+export default function Onboard() {
+  const insets = useSafeAreaInsets();
+  const { forecast, refresh } = useStore();
+  const [step, setStep] = useState(0);
+  const [lang, setLang] = useState('hi');
+  const [aa, setAa] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [cov, setCov] = useState<{ before: number; after: number } | null>(null);
+
+  const activate = async () => {
+    setBusy(true);
+    try {
+      const r = await api.onboard(lang, aa);
+      setCov({ before: r.coverage_before, after: r.coverage_after.score });
+      setStep(2); refresh();
+    } finally { setBusy(false); }
+  };
+
+  return (
+    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ padding: 20, paddingTop: insets.top + 16, paddingBottom: 40 }}>
+      <Row style={{ justifyContent: 'space-between', marginBottom: 16 }}>
+        <Text style={{ fontSize: 13, fontWeight: '800', color: C.blue }}>STEP {step + 1} OF 3</Text>
+        <Pressable onPress={() => router.back()}><Ionicons name="close" size={26} color={C.muted} /></Pressable>
+      </Row>
+
+      {step === 0 && (
+        <View>
+          <Text style={{ fontSize: 28, fontWeight: '900', color: C.navy }}>Namaste Rahul ji 🙏</Text>
+          <Text style={{ fontSize: 16, color: C.text, marginTop: 8, lineHeight: 23 }}>
+            Munimji is your shop's AI accountant on the Paytm Soundbox. It watches your money every day and tells you <Text style={{ fontWeight: '800' }}>before</Text> you run short, then helps fix it.
+          </Text>
+          {[['eye', 'Sees all your money', 'Paytm, other UPI apps, cash, your khata'], ['trending-up', 'Forecasts 14 days', 'Festivals, salary week, rain, your bills'],
+            ['flash', 'Fixes it, with your OK', 'Collect udhaar, split supplier payments, small loans last'], ['mic', 'Speaks your language', 'On the Soundbox and in the app']].map(([i, t, d]) => (
+            <Row key={t} style={{ gap: 12, marginTop: 16 }}>
+              <View style={{ width: 42, height: 42, borderRadius: 12, backgroundColor: C.tint, alignItems: 'center', justifyContent: 'center' }}><Ionicons name={i as any} size={20} color={C.navy} /></View>
+              <View style={{ flex: 1 }}><Text style={{ fontWeight: '800', color: C.text }}>{t}</Text><Sub>{d}</Sub></View>
+            </Row>
+          ))}
+          <H style={{ marginTop: 24, marginBottom: 10 }}>Choose language · भाषा चुनें</H>
+          <Row style={{ gap: 8, flexWrap: 'wrap' }}>
+            {LANGS.map(([k, l]) => (
+              <Pressable key={k} onPress={() => setLang(k)} style={{ paddingHorizontal: 18, height: 44, borderRadius: 12, justifyContent: 'center',
+                backgroundColor: lang === k ? C.navy : C.white, borderWidth: 1, borderColor: lang === k ? C.navy : C.border }}>
+                <Text style={{ color: lang === k ? C.white : C.text, fontWeight: '800', fontSize: 16 }}>{l}</Text>
+              </Pressable>
+            ))}
+          </Row>
+          <Btn title="Aage badhein · Continue" style={{ marginTop: 28 }} onPress={() => setStep(1)} />
+        </View>
+      )}
+
+      {step === 1 && (
+        <View>
+          <Text style={{ fontSize: 26, fontWeight: '900', color: C.navy }}>What can Munimji see?</Text>
+          <Sub style={{ marginTop: 6, fontSize: 14 }}>You decide. You can switch any of these off later.</Sub>
+          <Card style={{ marginTop: 18 }}>
+            <Row style={{ justifyContent: 'space-between' }}>
+              <View style={{ flex: 1 }}><Text style={{ fontWeight: '800', color: C.text }}>Paytm QR & Soundbox payments</Text><Sub>Already with Paytm</Sub></View>
+              <Pill tone="success" icon="checkmark" text="On" />
+            </Row>
+          </Card>
+          <Card style={{ borderWidth: 2, borderColor: aa ? C.blue : C.border }}>
+            <Row style={{ justifyContent: 'space-between' }}>
+              <View style={{ flex: 1, paddingRight: 8 }}>
+                <Text style={{ fontWeight: '800', color: C.text }}>Bank account via Account Aggregator</Text>
+                <Sub>See PhonePe, Google Pay, card and other payments landing in your bank</Sub>
+              </View>
+              <Switch value={aa} onValueChange={setAa} trackColor={{ true: C.blue, false: C.border }} />
+            </Row>
+            <View style={{ backgroundColor: C.tint, borderRadius: R.sm, padding: 10, marginTop: 10 }}>
+              <Text style={{ fontSize: 12, color: C.navy, lineHeight: 18 }}>
+                RBI-regulated consent · Purpose: cash-flow forecast & offers · Data: bank statement (deposits) · Valid: 180 days · Revoke anytime
+              </Text>
+            </View>
+          </Card>
+          <Card>
+            <Row style={{ justifyContent: 'space-between' }}>
+              <View style={{ flex: 1 }}><Text style={{ fontWeight: '800', color: C.text }}>Cash & khata</Text><Sub>Tell Munimji by voice, or scan your notebook</Sub></View>
+              <Pill tone="info" text="Next step" />
+            </Row>
+          </Card>
+          <Btn title="Activate Munimji" icon="sparkles" loading={busy} onPress={activate} style={{ marginTop: 8 }} />
+        </View>
+      )}
+
+      {step === 2 && cov && (
+        <View>
+          <Text style={{ fontSize: 26, fontWeight: '900', color: C.navy }}>Munimji is active ✨</Text>
+          <Card style={{ marginTop: 18 }}>
+            <Sub>Before: Paytm saw only its own QR</Sub>
+            <Text style={{ fontSize: 34, fontWeight: '900', color: C.warn }}>{Math.round(cov.before * 100)}%</Text>
+            <Sub style={{ marginTop: 10 }}>Now Munimji sees</Sub>
+            <Text style={{ fontSize: 34, fontWeight: '900', color: C.blue }}>{Math.round(cov.after * 100)}%</Text>
+            <View style={{ marginTop: 10 }}><CoverageMeter value={cov.after} animateFrom={cov.before} /></View>
+            <Sub style={{ marginTop: 10 }}>The rest is cash: tell Munimji each evening, or scan your khata.</Sub>
+          </Card>
+          <H style={{ marginTop: 8 }}>Complete the picture</H>
+          <Btn title="Scan supplier bill" icon="receipt" kind="secondary" style={{ marginTop: 10 }}
+            onPress={() => { router.back(); router.push({ pathname: '/scan', params: { kind: 'bill' } }); }} />
+          <Btn title="Scan udhaar khata" icon="document-text" kind="ghost" style={{ marginTop: 10 }}
+            onPress={() => { router.back(); router.push({ pathname: '/scan', params: { kind: 'khata' } }); }} />
+          <Btn title="Done" kind="ghost" style={{ marginTop: 10, borderWidth: 0 }} onPress={() => router.back()} />
+        </View>
+      )}
+    </ScrollView>
+  );
+}

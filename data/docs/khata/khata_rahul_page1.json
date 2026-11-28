@@ -1,0 +1,53 @@
+{
+  "entries": [
+    {
+      "date": "2026-11-12",
+      "name": "Ramesh Patil",
+      "name_devanagari": "रमेश पाटिल",
+      "amount": 2400,
+      "type": "given"
+    },
+    {
+      "date": "2026-11-14",
+      "name": "Sunil Jadhav",
+      "name_devanagari": "सुनील जाधव",
+      "amount": 1850,
+      "type": "given"
+    },
+    {
+      "date": "2026-11-15",
+      "name": "Meena Shah",
+      "name_devanagari": "मीना शाह",
+      "amount": 1200,
+      "type": "given"
+    },
+    {
+      "date": "2026-11-16",
+      "name": "Arif Khan",
+      "name_devanagari": "आरिफ खान",
+      "amount": 2100,
+      "type": "given"
+    },
+    {
+      "date": "2026-11-18",
+      "name": "Priya Nair",
+      "name_devanagari": "प्रिया नायर",
+      "amount": 950,
+      "type": "given"
+    },
+    {
+      "date": "2026-11-08",
+      "name": "Sanjay Kadam",
+      "name_devanagari": "संजय कदम",
+      "amount": 800,
+      "type": "paid"
+    },
+    {
+      "date": "2026-11-10",
+      "name": "Rekha Pawar",
+      "name_devanagari": "रेखा पवार",
+      "amount": 1150,
+      "type": "paid"
+    }
+  ]
+}

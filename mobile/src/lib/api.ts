@@ -1,0 +1,99 @@
+import Constants from 'expo-constants';
+import { useEffect, useRef } from 'react';
+
+// The laptop runs both Metro (Expo) and the backend, so reuse the host Expo Go loaded the app from.
+const metroHost = (Constants.expoConfig?.hostUri || '').split(':')[0];
+export const API = (process.env.EXPO_PUBLIC_API_URL || `http://${metroHost || 'localhost'}:8000`).replace(/\/$/, '');
+
+export type Day = {
+  date: string; weekday: string; inflow_p10: number; inflow_p50: number; inflow_p90: number; outflow: number;
+  outflow_items: { label: string; kind: string; amount: number }[]; balance_p10: number; balance_p50: number;
+  balance_p90: number; p_short: number; festival: string; salary_week: boolean; extra_inflow: number;
+};
+export type Driver = { label: string; amount: number; type: 'outflow' | 'inflow_dip' | 'opening' | 'inflow' };
+export type Shortfall = {
+  date: string; weekday: string; probability: number; gap_p50: number; gap_p80: number; days_away: number; drivers: Driver[];
+};
+export type Forecast = {
+  today: string; opening_balance: number; bank_balance: number; cash_in_hand: number; model: string;
+  coverage: { score: number; shares: Record<string, number>; sources: Record<string, boolean>; bank_stale_hours?: number | null };
+  days: Day[]; shortfall: Shortfall | null; compute_ms: number;
+};
+export type PlanOption = {
+  kind: 'collect_udhaar' | 'split_supplier' | 'credit'; title: string; subtitle: string; amount: number; credit: boolean;
+  action_id: number; detail: any; impact?: string;
+};
+export type Plan = {
+  shortfall: Shortfall | null; gap_planned: number; options: PlanOption[]; covered: number; credit_note: string | null;
+  noncredit_share: number; narrative?: { en: string; hi: string } | null;
+};
+export type Udhaar = {
+  id: number; customer: string; customer_local: string | null; amount: number; given_date: string; status: string;
+};
+
+async function req<T>(path: string, init?: RequestInit): Promise<T> {
+  const r = await fetch(API + path, init);
+  if (!r.ok) {
+    let msg = `${r.status}`;
+    try { msg = (await r.json()).detail || msg; } catch {}
+    throw new Error(msg);
+  }
+  return r.json();
+}
+
+export const api = {
+  health: () => req<any>('/api/health'),
+  merchant: () => req<any>('/api/merchant'),
+  forecast: () => req<Forecast>('/api/forecast'),
+  onboard: (lang: string, consent_aa: boolean) =>
+    req<any>('/api/onboard', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ lang, consent_aa }) }),
+  briefing: (lang = 'hi') => req<{ text: string; audio_url: string | null; shortfall: Shortfall | null }>(`/api/briefing?lang=${lang}`),
+  udhaar: () => req<{ open_total: number; open_count: number; entries: Udhaar[] }>('/api/udhaar'),
+  payables: () => req<{ payables: any[] }>('/api/payables'),
+  plan: () => req<{ thread_id: string; plan: Plan }>('/api/plan', { method: 'POST' }),
+  approve: (thread_id: string, action_ids: number[]) =>
+    req<any>('/api/plan/approve', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ thread_id, action_ids }) }),
+  samples: () => req<{ samples: { kind: string; name: string; url: string }[] }>('/api/scan/samples'),
+  scanSample: (kind: string, name: string) =>
+    req<any>('/api/scan/sample', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind, name }) }),
+  scanUpload: (kind: string, uri: string) => {
+    const fd = new FormData();
+    fd.append('kind', kind);
+    fd.append('file', { uri, name: 'scan.jpg', type: 'image/jpeg' } as any);
+    return req<any>('/api/scan', { method: 'POST', body: fd });
+  },
+  confirmScan: (kind: string, data: any) =>
+    req<any>('/api/scan/confirm', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind, data }) }),
+  cash: (cash_in: number, cash_out: number, note = '') =>
+    req<any>('/api/cash', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ cash_in, cash_out, note }) }),
+  ask: (text: string, lang = 'hi') =>
+    req<any>('/api/ask', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, lang }) }),
+  voice: (uri: string, lang = 'hi') => {
+    const fd = new FormData();
+    fd.append('lang', lang);
+    fd.append('file', { uri, name: 'voice.m4a', type: 'audio/m4a' } as any);
+    return req<any>('/api/voice', { method: 'POST', body: fd });
+  },
+  reset: () => req<any>('/api/demo/reset', { method: 'POST' }),
+  aaRefresh: () => req<any>('/api/aa/refresh', { method: 'POST' }),
+};
+
+export const abs = (u?: string | null) => (u ? (u.startsWith('http') ? u : API + u) : null);
+
+/** Subscribe to backend realtime events. */
+export function useEvents(onEvent: (e: { type: string; payload: any }) => void) {
+  const cb = useRef(onEvent);
+  cb.current = onEvent;
+  useEffect(() => {
+    let ws: WebSocket | null = null;
+    let alive = true;
+    let timer: any;
+    const open = () => {
+      ws = new WebSocket(API.replace(/^http/, 'ws') + '/ws');
+      ws.onmessage = (m) => { try { cb.current(JSON.parse(m.data)); } catch {} };
+      ws.onclose = () => { if (alive) timer = setTimeout(open, 1500); };
+    };
+    open();
+    return () => { alive = false; clearTimeout(timer); ws?.close(); };
+  }, []);
+}

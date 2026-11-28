@@ -1,0 +1,57 @@
+# UI Context
+
+## Theme
+
+Light theme in Paytm's visual language: white and very light blue surfaces, Paytm navy headers, Paytm light blue as the primary accent, rounded cards, generous spacing, large rupee numbers. Hindi/Marathi copy in Devanagari where shown to the merchant. The Soundbox page is a dark, photoreal-ish device render.
+
+## Colors
+
+| Role | Token | Value |
+|---|---|---|
+| Page background | `bg` | `#F5F9FC` |
+| Surface | `surface` | `#FFFFFF` |
+| Tint surface | `tint` | `#E8F7FD` |
+| Primary text | `text` | `#0B1F3A` |
+| Muted text | `muted` | `#5B6B7F` |
+| Paytm blue (accent) | `blue` | `#00BAF2` |
+| Paytm navy | `navy` | `#002E6E` |
+| Border | `border` | `#E3EBF2` |
+| Danger | `danger` | `#E5484D` |
+| Warning | `warn` | `#F5A524` |
+| Success | `success` | `#12A150` |
+
+Sources disagree by one digit (#00B9F1 vs #00BAF2, #002E6E vs #042E6F); we use #00BAF2 / #002E6E.
+
+Mobile tokens live in `mobile/src/theme.ts`; web tokens in `web/app/globals.css` as CSS variables. No hard-coded hex outside those files.
+
+## Typography
+
+| Role | Font |
+|---|---|
+| UI | System font on mobile (SF/Roboto); Inter on web |
+| Devanagari | System (Noto Sans Devanagari on Android) |
+| Numbers | Tabular figures where alignment matters |
+
+## Border Radius
+
+| Context | Value |
+|---|---|
+| Chips / small | 8 |
+| Cards | 16 |
+| Sheets / modals | 24 (top corners) |
+
+## Component Library
+
+- Mobile: React Native core + react-native-svg (charts drawn by hand), @expo/vector-icons (Ionicons). No heavy UI kit.
+- Web: Tailwind CSS. Simple local components; no shadcn generation needed.
+
+## Layout Patterns
+
+- Mobile: navy header with greeting and Soundbox status → cards. Bottom tabs: Home, Munimji, Udhaar, Bolo (voice).
+- Web console: top bar, tabs (Merchants, Cases, Impact, Live trace), two-column detail.
+- Soundbox: centered device, full-screen dark backdrop, "tap to power on" (audio unlock).
+- Pay page: Paytm-style checkout card, single "Pay" action.
+
+## Icons
+
+Ionicons (mobile), inline SVG / lucide-like strokes on web.

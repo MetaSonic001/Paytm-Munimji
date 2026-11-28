@@ -1,0 +1,5 @@
+file,language,transcript,intent,amounts,note
+q_shortfall_hi.mp3,hi,"मुनीमजी, गुरुवार को कितने पैसे कम पड़ेंगे?",ask_forecast,,synthetic TTS test clip (replace with real shopkeeper recordings)
+q_cash_hi.mp3,hi,"आज चार हज़ार दो सौ कैश आया, और पंद्रह सौ दूध वाले को दिया।",log_cash,,synthetic TTS test clip (replace with real shopkeeper recordings)
+q_udhaar_hinglish.mp3,hi,"Munimji, sabse zyada udhaar kiska baaki hai?",ask_udhaar,,synthetic TTS test clip (replace with real shopkeeper recordings)
+q_loan_mr.mp3,mr,"मुनीमजी, छोटं कर्ज घेतलं तर किती व्याज लागेल?",ask_loan,,synthetic TTS test clip (replace with real shopkeeper recordings)

@@ -1,0 +1,24 @@
+fact_id,statistic,value,unit,as_of_date,source_name,source_url,notes
+paytm_soundbox,Paytm Soundbox / subscription merchants,1.64,crore,2026-09-30,Paytm Q2 FY27 Earnings Release,https://paytm.com/document/ir/financial-results/fy2026-27/Paytm-Q2-FY27-Earnings-Release-USD.pdf,+27 lakh YoY
+paytm_gmv,Paytm merchant GMV (quarter),7.1,lakh crore INR,2026-09-30,Paytm Q2 FY27 results blog,https://paytm.com/blog/investor-relations/paytm-q2-fy27-results-pat-225-crore-ebitda-rises-90-to-270-crore/,+26% YoY
+paytm_fs_rev,Financial services distribution revenue (quarter),912,crore INR,2026-09-30,Paytm Q2 FY27 Earnings Release,https://paytm.com/document/ir/financial-results/fy2026-27/Paytm-Q2-FY27-Earnings-Release-USD.pdf,+49% YoY; 34% of operating revenue
+paytm_repeat,Merchant-loan disbursements from repeat borrowers,50,% (more than),2026-09-30,Paytm Q2 FY27 Earnings Release,https://paytm.com/document/ir/financial-results/fy2026-27/Paytm-Q2-FY27-Earnings-Release-USD.pdf,
+paytm_dlg,Default Loss Guarantee costs,increase materially from Q3 FY27,text,2026-09-30,Paytm Q2 FY27 Earnings Release,https://paytm.com/document/ir/financial-results/fy2026-27/Paytm-Q2-FY27-Earnings-Release-USD.pdf,resumed DLG with largest lending partner
+paytm_cfo_promise,Paytm promise: a CFO for every merchant (cash flow; invoicing; inventory; payments),stated,text,2026-09-30,Paytm Q2 FY27 Earnings Release,https://paytm.com/document/ir/financial-results/fy2026-27/Paytm-Q2-FY27-Earnings-Release-USD.pdf,business model page
+rbi_dlg_cap,RBI cap on default loss guarantee cover,5,% of portfolio,2025-05-08,RBI Digital Lending Directions 2025 / FAQ,https://rbi.org.in/scripts/FAQDisplay.aspx?Id=168,
+rbi_cooling_off,Minimum cooling-off period for digital loans,1,day,2025-05-08,RBI Digital Lending Directions 2025,https://www.rbi.org.in/scripts/BS_ViewMasDirections.aspx?id=12848,
+upi_share_paytm,Paytm UPI volume share,7.96,%,2026-10-31,NPCI via Lapaas Voice,https://lapaasvoice.com/navi-crosses-5-upi-market-share-as-phonepe-google-pay-slip-in-october,PhonePe 45.34% GPay 32.09%
+kiranas,Kirana stores in India,1.4,crore,2026-06-01,PIB via KPMG Q1FY27 retail report,https://assets.kpmg.com/content/dam/kpmgsites/in/pdf/2026/09/the-indian-retail-sector-q1fy27.pdf,
+kirana_share,Kiranas' share of grocery retail,91,%,2025-12-31,RedSeer via Tribune,https://www.tribuneindia.com/news/business/indias-mass-grocery-continues-to-rely-on-kiranas-report/,
+msme_formal_credit,Registered MSMEs that ever accessed formal credit,41,%,2026-03-31,SIDBI-TransUnion CIBIL MSME Pulse Jul 2026,https://www.sidbi.in/head/uploads/msmepluse_documents/MSME_Pulse_Digital_Report_July_2026.pdf,
+msme_gap,MSME addressable credit gap,30,lakh crore INR,2026-03-31,SIDBI,https://www.sidbi.in/uploads/announcements/Approved_SIDBI_Annual_Report_F_2026_Part_I.pdf,micro ~9 lakh crore
+micro_delinq,Micro-business loan delinquency (90+ DPD),2.2,%,2026-06-30,CIBIL-NSIC,https://www.nationpress.com/business/micro-business-credit-swells-to-indian-rupee296-lakh-crore,+90 bps
+rural_digital,UPI + Aadhaar share of payments at semi-urban/rural stores,61,%,2026-06-01,PayNearby,https://cxotoday.com/media-coverage/upi-and-aadhaar-banking-account-for-61-of-transactions-at-semi-urban-and-rural-msme-retail-stores/,remainder is cash/other
+p2m_share,P2M share of UPI volume,64,%,2026-06-30,Outlook Business,https://www.outlookbusiness.com/news/from-cash-to-qr-codes-how-upi-rewired-indias-spending-habits,
+top10_districts,Top-10 districts' share of UPI volume,17.4,% (from 25.2%),2026-06-30,Outlook Business,https://www.outlookbusiness.com/news/from-cash-to-qr-codes-how-upi-rewired-indias-spending-habits,
+p2m_ats,Average UPI merchant payment,592,INR,2025-12-31,Worldline via NewKerala,https://www.newkerala.com/news/a/india-emerges-as-micro-payments-economy-upi-hits-228-235.htm,
+p2m_small,P2M transactions under Rs 500,86,%,,IIMB CDPG,https://www.iimb.ac.in/cdpg/pdf/digital-public-infrastructure-truly-scalable.pdf,
+aa_linked,Account Aggregator linked accounts,310,million,2026-09-02,Sahamati,https://sahamati.org.in/,500M+ fulfilled consents
+aa_lending,AA share of retail+MSME lending value FY26,8.4,%,2026-03-31,Sahamati,https://investmentguruindia.com/newsdetail/india-s-account-aggregator-ecosystem-facilitates-nearly-3-8-crore-financial-services-in-fy26311603,Rs 3.82 lakh crore lending
+paytm_loan_ticket,Paytm average merchant-loan ticket (last public),205000,INR,2024-03-31,Inc42 / Business Standard (Q4 FY24),https://inc42.com/?p=458350,
+razorpay_cashflow,Razorpay Agent Studio cash-flow forecaster (online businesses),2026-03-12,launch date,2026-03-12,Razorpay,https://razorpay.com/blog/agent-studio-ai-agents-by-razorpay,competitor gap: offline + voice

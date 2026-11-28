@@ -1,0 +1,5 @@
+[
+  {"id": "P_SHORT7", "lender": "Sahyadri Finance (demo NBFC)", "product": "Chhota Credit: 7-day working capital", "min_amount": 5000, "max_amount": 25000, "tenor_days": 7, "apr_pct": 24.0, "processing_fee_pct": 1.0, "repayment": "daily from Paytm settlements", "cooling_off_days": 1, "prepayment": "free"},
+  {"id": "P_STOCK45", "lender": "Konkan Capital (demo NBFC)", "product": "Festival Stock-up Loan", "min_amount": 20000, "max_amount": 100000, "tenor_days": 45, "apr_pct": 21.0, "processing_fee_pct": 1.5, "repayment": "daily from Paytm settlements", "cooling_off_days": 1, "prepayment": "free after 7 days"},
+  {"id": "P_BIZ12M", "lender": "Western India Bank (demo)", "product": "Merchant Business Loan: 12 months", "min_amount": 50000, "max_amount": 500000, "tenor_days": 365, "apr_pct": 19.5, "processing_fee_pct": 2.0, "repayment": "daily EDI", "cooling_off_days": 3, "prepayment": "2% fee"}
+]

@@ -1,0 +1,22 @@
+param,category,value,low,high,source_url
+avg_ticket_inr,kirana,260,180,380,assumption calibrated to P2M ATS 592 (Worldline) and 86% < 500 (IIMB)
+avg_ticket_inr,food,90,60,140,assumption
+avg_ticket_inr,mobile,650,350,1200,assumption
+avg_ticket_inr,tailor,450,250,900,assumption
+avg_ticket_inr,hardware,520,300,1100,assumption
+avg_ticket_inr,bakery,160,90,260,assumption
+daily_customers,kirana,44,25,80,assumption
+paymix_paytm_pct,kirana_mumbai,35,25,50,assumption (merchants with a Paytm Soundbox skew Paytm)
+paymix_other_upi_pct,kirana_mumbai,30,20,40,assumption; Paytm national UPI share ~8% (NPCI Oct 2026)
+paymix_cash_pct,kirana_mumbai,30,20,45,PayNearby 2026: UPI+Aadhaar = 61% at semi-urban/rural stores
+paymix_card_pct,kirana_mumbai,5,0,10,assumption
+udhaar_share_of_sales_pct,kirana,10,8,15,assumption (no 2026 survey found) - collect via field interviews
+udhaar_repay_lag_days,kirana,15,7,30,assumption
+udhaar_bad_debt_pct,kirana,7,5,10,assumption
+supplier_cycle_days,kirana,7,7,15,assumption
+festival_mult,diwali_week,1.45,1.3,2.5,assumption (category dependent)
+post_festival_mult,two_weeks_after_diwali,0.82,0.75,0.9,assumption
+salary_week_mult,days_1_to_7,1.12,1.05,1.2,assumption
+rain_mult_50mm,kirana,0.85,0.75,0.9,assumption on real Open-Meteo rainfall
+rain_mult_50mm,food,0.55,0.4,0.7,assumption on real Open-Meteo rainfall
+portfolio_dpd90_pct,all,2.2,1.5,3.0,CIBIL-NSIC Jun 2026 micro 90+ DPD

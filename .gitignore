@@ -1,0 +1,12 @@
+.env
+.pgdata/
+backend/.venv/
+backend/.venv-ocr/
+backend/static/tts/
+backend/static/uploads/
+node_modules/
+.next/
+__pycache__/
+*.pyc
+mobile/.expo/
+*.log

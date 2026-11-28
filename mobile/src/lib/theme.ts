@@ -18,6 +18,10 @@ export const C = {
   white: '#FFFFFF',
 };
 
+// Chart series (validated palette shared with the web console: web/components/charts.tsx)
+export const SERIES = { paytm: '#2A78D6', other: '#EB6834', cash: '#1BAF7A' };
+export const SERIES_LABEL = { paytm: 'Paytm QR', other: 'Other UPI & card', cash: 'Cash' };
+
 export const R = { sm: 8, md: 16, lg: 24 };
 
 export const shadow = {
@@ -47,4 +51,23 @@ export const HI_DAY: Record<string, string> = {
 export function shortDate(iso: string): string {
   const d = new Date(iso + 'T00:00:00');
   return d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+}
+
+/** ₹ in short Indian form: ₹950, ₹12K, ₹1.2L */
+export function inrShort(n: number): string {
+  const a = Math.abs(n), sg = n < 0 ? '−' : '';
+  if (a >= 1e5) return `${sg}₹${(a / 1e5).toFixed(a >= 1e6 ? 0 : 1).replace(/\.0$/, '')}L`;
+  if (a >= 1e3) return `${sg}₹${(a / 1e3).toFixed(a >= 1e4 ? 0 : 1).replace(/\.0$/, '')}K`;
+  return `${sg}₹${Math.round(a)}`;
+}
+
+const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** 'Thu 3 Dec' without locale differences between Hermes and web */
+export function dayLabel(iso: string, withWeekday = true): string {
+  const d = new Date(iso + 'T00:00:00');
+  return `${withWeekday ? WD[d.getDay()] + ' ' : ''}${d.getDate()} ${MO[d.getMonth()]}`;
+}
+export function daysBetween(a: string, b: string): number {
+  return Math.round((new Date(b + 'T00:00:00').getTime() - new Date(a + 'T00:00:00').getTime()) / 864e5);
 }

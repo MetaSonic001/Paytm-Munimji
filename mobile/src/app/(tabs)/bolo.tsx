@@ -11,6 +11,8 @@ import { playUrl } from '../../lib/speaker';
 import { useStore } from '../../lib/store';
 import { C, shadow } from '../../lib/theme';
 import { Pill, Row, Sub } from '../../ui/kit';
+import { Locked } from '../../ui/Locked';
+import { Title } from '../../ui/Suniye';
 
 type Msg = { who: 'me' | 'munim'; text: string; sub?: string; audio?: string | null; meta?: string };
 const CHIPS = [
@@ -24,7 +26,7 @@ const CHIPS = [
 
 export default function Bolo() {
   const insets = useSafeAreaInsets();
-  const { refresh } = useStore();
+  const { refresh, lang, activated } = useStore();
   const rec = useAudioRecorder({ ...RecordingPresets.HIGH_QUALITY, isMeteringEnabled: true });
   const st = useAudioRecorderState(rec, 100);
   // tap-to-talk with automatic end-of-turn detection (or tap again to stop)
@@ -80,11 +82,20 @@ export default function Bolo() {
     stopping.current = false;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     await setAudioModeAsync({ playsInSilentMode: true, allowsRecording: false });
-    if (rec.uri && spoke) handle(api.voice(rec.uri, 'hi'));
+    if (rec.uri && spoke) handle(api.voice(rec.uri, lang));
   };
   const toggle = () => (st.isRecording ? stop() : start());
-  const send = (t: string) => { if (!t.trim()) return; push({ who: 'me', text: t }); setText(''); handle(api.ask(t, 'hi'), t); };
+  const send = (t: string) => { if (!t.trim()) return; push({ who: 'me', text: t }); setText(''); handle(api.ask(t, lang), t); };
 
+  if (!activated) {
+    return (
+      <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ padding: 16, paddingTop: insets.top + 12 }}>
+        <Title k="tab_bolo" />
+        <View style={{ height: 12 }} />
+        <Locked k="lock_bolo" icon="mic" />
+      </ScrollView>
+    );
+  }
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <View style={{ paddingTop: insets.top + 12, paddingHorizontal: 16, paddingBottom: 8, backgroundColor: C.navy }}>

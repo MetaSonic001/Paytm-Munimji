@@ -24,6 +24,18 @@ def _t(name, t0, via="app", **detail):
 
 
 # ---------------- read tools ----------------
+def is_active(merchant_id: str = M) -> bool:
+    """Munimji is on only after the merchant activates it in the app (onboarding + consent)."""
+    return bool((db.q1("SELECT activated FROM state WHERE merchant_id=%s", (merchant_id,)) or {}).get("activated"))
+
+
+INACTIVE = {
+    "hi": "मुनीमजी अभी चालू नहीं है। पेटीएम फॉर बिज़नेस ऐप में 'मुनीमजी चालू करें' दबाइए।",
+    "mr": "मुनीमजी अजून सुरू नाही. पेटीएम फॉर बिझनेस ॲपमध्ये 'मुनीमजी सुरू करा' दाबा.",
+    "en": "Munimji is not switched on yet. Tap 'Activate Munimji' in the Paytm for Business app.",
+}
+
+
 def get_merchant_profile(merchant_id: str = M, via="app") -> dict:
     t = time.time()
     m = db.q1("SELECT merchant_id, shop_name, owner, area, city, category, lang, vintage_months FROM merchants "

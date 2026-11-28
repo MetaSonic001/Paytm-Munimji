@@ -47,10 +47,12 @@ Mobile tokens live in `mobile/src/theme.ts`; web tokens in `web/app/globals.css`
 
 ## Layout Patterns
 
-- Mobile: navy header with greeting and Soundbox status → cards. Bottom tabs: Home, Munimji, Udhaar, Bolo (voice).
+- Mobile: navy header with shop, yesterday's sales (sparkline, change vs same weekday, channel chips with 🔒 for unshared channels) → cards. Bottom tabs: Home, Munimji (forecast + plan), Hisaab (sales insights + payments due), Udhaar, Bolo (voice). Modals: onboard, scan, privacy, salah (suggestions).
+- Mobile language: header switch हिंदी · मराठी · EN (saved to the server). Hindi/Marathi titles carry a small English line. Every main screen has a blue **Suniye / ऐका / Listen** pill; the narration plays aloud and shows in a navy bar above the tab bar (merchant's language + small English). Axis labels use full rupees (₹20,000), callouts use words (₹11 हज़ार कम).
+- Mobile charts: `mobile/src/ui/charts.tsx` (SalesColumns stacked by channel with 2px gaps and rounded data ends, WeekdayBars, MixBar, Sparkline, Delta). Series colours `SERIES` in theme.ts = web console palette (Paytm #2A78D6, other UPI & card #EB6834, cash #1BAF7A). Tap a mark to read its value; values in text ink.
 - Web console: left sidebar (Overview, Worklist, Lender reviews, Model quality, Audit log; presenter tools at the bottom), sticky top bar with "Sandbox" badge, hash routes (#worklist, #merchant/<id>). Light grey page (#f6f8fa), white bordered panels (rounded-xl, border-line), stat tiles, dense sortable-style tables.
 - Charts (web/components/charts.tsx, dependency-free SVG, per the dataviz rules): one y-axis, recessive grid, 2px lines, legend for >=2 series, crosshair tooltip, 7-day average default with a Daily toggle. Channel colours (validated, CVD-safe order): Paytm #2a78d6, other UPI/cards #eb6834, cash #1baf7a. Status colours with icon + label only: good #0ca30c, warning #fab219, serious #ec835a, critical #d03b3b, neutral #8a94a3. Indian number formats (₹ L / Cr).
-- Mobile forecast chart: ₹ axis, ₹0 line with shaded "short" zone, Today label, tap a day for plain-language amounts (likely, bad day, good day, payments due).
+- Mobile forecast: 14-day risk calendar (safe/tight/short by P(short), dot = big payment) above the chart; ₹ axis, dashed ₹0 line, navy gradient above / red below ₹0, P10–P90 band, value bubble; tap a day for its breakdown (expected sales, each payment, rain, bad/good day).
 - Soundbox: centered device, full-screen dark backdrop, "tap to power on" (audio unlock).
 - Pay page: Paytm-style checkout card, single "Pay" action.
 

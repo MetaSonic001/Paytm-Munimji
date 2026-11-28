@@ -78,8 +78,8 @@ function LiveMerchant({ live, go }: { live: any; go: (h: string) => void }) {
         <span className={`rounded-md px-2 py-0.5 text-xs font-medium ${live.activated ? "bg-[#eef4ff] text-navy" : "bg-[#eef2f6] text-muted"}`}>{live.activated ? "Activated" : "Invited"}</span></div>
       <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
         <div className="rounded-lg bg-[#f6f8fa] p-3"><dt className="text-xs text-muted">Next cash gap</dt>
-          <dd className={`mt-0.5 text-lg font-semibold tabular-nums ${sf ? "text-[#b42318]" : "text-[#067647]"}`}>{sf ? `${inrFull(sf.gap_p50)}` : "None"}</dd>
-          <dd className="text-xs text-muted">{sf ? `${sf.weekday} ${dShort(sf.date)} · ${Math.round(sf.probability * 100)}% likely` : "next 14 days"}</dd></div>
+          <dd className={`mt-0.5 text-lg font-semibold tabular-nums ${sf ? "text-[#b42318]" : "text-[#067647]"}`}>{live.f.locked ? "—" : sf ? `${inrFull(sf.gap_p50)}` : "None"}</dd>
+          <dd className="text-xs text-muted">{live.f.locked ? "not activated yet" : sf ? `${sf.weekday} ${dShort(sf.date)} · ${Math.round(sf.probability * 100)}% likely` : "next 14 days"}</dd></div>
         <div className="rounded-lg bg-[#f6f8fa] p-3"><dt className="text-xs text-muted">Credit collected via links</dt>
           <dd className="mt-0.5 text-lg font-semibold tabular-nums text-ink">{inrFull(collected)}</dd><dd className="text-xs text-muted">{inrFull(live.u.open_total)} still open</dd></div>
         <div className="rounded-lg bg-[#f6f8fa] p-3"><dt className="text-xs text-muted">Money visible to Munimji</dt>

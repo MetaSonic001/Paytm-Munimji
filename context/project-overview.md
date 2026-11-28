@@ -48,6 +48,18 @@ Jobs, one view each:
 - Lender reviews: evidence pack and human decision; Model quality (backtest, diagnosis accuracy, voice evals, projected impact labelled as simulation); Audit log of agent tool calls
 - Sandbox badge: the book is synthetic (1,206 merchants, 408 loans) calibrated to public figures; presenter tools are tucked in the sidebar
 
+## Paytm today vs Munimji
+
+| | Paytm today | Munimji adds |
+|---|---|---|
+| Soundbox | Payment announcements; AI Soundbox (Oct 2025) answers questions about Paytm payments and business summaries in 11 languages | Forecasts the next 14 days, plans and acts with approval, privacy rules for speaking in front of customers |
+| Money it sees | Paytm QR only (~35% for Rahul) | With AA consent + voice + scans: other UPI, card, bank, cash, paper khata, supplier bills (~70–100%) |
+| Udhaar | Business Khata: manual entries, SMS/WhatsApp reminders, payment links | Reads the handwritten khata page, ranks who to collect from by the cash gap, sends links only after "Haan, karo" |
+| Loans | Partner loans offered in the app | Loans last: non-loan fixes first, refuses unaffordable credit (R4–R6), lender console for early warning |
+| Language | App mostly English; AI Soundbox speaks 11 languages | Whole app in Hindi/Marathi/English, every screen readable aloud (Suniye) |
+
+Before activation the app shows only what Paytm already has (Paytm QR sales); every Munimji feature is locked in the app and refused by the server until the merchant activates and consents.
+
 ## Scope
 
 ### In Scope

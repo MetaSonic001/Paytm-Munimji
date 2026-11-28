@@ -4,17 +4,22 @@ import React, { useState } from 'react';
 import { Pressable, ScrollView, Share, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { api, Plan } from '../../lib/api';
+import { chanceWords, dayL, en, labelL, weekdayFull } from '../../lib/i18n';
 import { playUrl } from '../../lib/speaker';
 import { useStore } from '../../lib/store';
-import { C, HI_DAY, inr, shortDate } from '../../lib/theme';
+import { C, inr } from '../../lib/theme';
 import { ForecastChart } from '../../ui/ForecastChart';
 import { Btn, Card, H, Pill, Row, Sub } from '../../ui/kit';
+import { Locked } from '../../ui/Locked';
+import { HeadL, SuniyeButton, Title, useT } from '../../ui/Suniye';
 
 const ICON: Record<string, any> = { collect_udhaar: 'people', split_supplier: 'swap-horizontal', credit: 'card' };
 
 export default function Munimji() {
   const insets = useSafeAreaInsets();
-  const { forecast, refresh, setToast, resetKey } = useStore();
+  const { forecast, refresh, setToast, resetKey, activated } = useStore();
+  const { t, lang } = useT();
+  const two = lang !== 'en';
   const [why, setWhy] = useState(true);
   const [plan, setPlan] = useState<{ thread_id: string; plan: Plan } | null>(null);
   const [sel, setSel] = useState<number[]>([]);
@@ -43,39 +48,36 @@ export default function Munimji() {
       refresh();
     } catch (e: any) { setErr(e.message); } finally { setBusy(null); }
   };
+  const narrative = plan?.plan.narrative;
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ padding: 16, paddingTop: insets.top + 12, paddingBottom: 40 }}>
-      <Row style={{ justifyContent: 'space-between', marginBottom: 12 }}>
-        <View>
-          <Text style={{ fontSize: 24, fontWeight: '900', color: C.navy }}>Munimji</Text>
-          <Sub>Next 14 days of your shop's money</Sub>
-        </View>
-        <Pill text={forecast ? `sees ${Math.round(forecast.coverage.score * 100)}%` : '...'} icon="eye" />
-      </Row>
+    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ padding: 16, paddingTop: insets.top + 12, paddingBottom: 160 }}>
+      <Title k="tab_munimji" sub={t('m_sub')} right={activated ? <SuniyeButton screen="munimji" /> : undefined} />
+      <View style={{ height: 12 }} />
+      {!activated ? <Locked k="lock_munimji" icon="pulse" /> : null}
 
-      {sf ? (
+      {activated && sf ? (
         <Card tone="danger">
-          <Pill tone="danger" icon="warning" text={`${Math.round(sf.probability * 100)}% chance`} />
-          <Text style={{ fontSize: 22, fontWeight: '900', color: C.text, marginTop: 8 }}>{HI_DAY[sf.weekday]} ko ~{inr(sf.gap_p50)} kam</Text>
-          <Sub>{shortDate(sf.date)} · bad case {inr(sf.gap_p80)} · in {sf.days_away} days</Sub>
+          <Pill tone="danger" icon="warning" text={`${chanceWords(sf.probability, lang)} · ${Math.round(sf.probability * 100)}%`} />
+          <Text style={{ fontSize: 22, fontWeight: '900', color: C.text, marginTop: 8 }}>{t('gap_title', { day: weekdayFull(sf.date, lang), g: inr(sf.gap_p50) })}</Text>
+          {two ? <Text style={{ fontSize: 12, color: C.muted }}>{en('gap_title', { day: weekdayFull(sf.date, 'en'), g: inr(sf.gap_p50) })}</Text> : null}
+          <Sub style={{ marginTop: 2 }}>{dayL(sf.date, lang)} · {t('bad_case', { x: inr(sf.gap_p80) })} · {t('in_n_days', { n: sf.days_away })}</Sub>
         </Card>
-      ) : forecast ? (
+      ) : activated && forecast ? (
         <Card tone="success">
-          <Row style={{ gap: 8 }}><Ionicons name="shield-checkmark" size={22} color={C.success} /><H>No shortfall in 14 days</H></Row>
-          <Sub style={{ marginTop: 4 }}>Lowest likely balance: {inr(Math.min(...forecast.days.map((d) => d.balance_p50)))}</Sub>
+          <Row style={{ gap: 8 }}><Ionicons name="shield-checkmark" size={22} color={C.success} /><HeadL k="no_short" /></Row>
+          <Sub style={{ marginTop: 4 }}>{t('lowest', { x: inr(Math.min(...forecast.days.map((d) => d.balance_p50))) })}</Sub>
         </Card>
       ) : null}
 
-      {forecast ? (
+      {activated && forecast?.days.length ? (
         <Card>
-          <Row style={{ justifyContent: 'space-between', marginBottom: 6 }}>
-            <H>Money in hand, day by day</H>
+          <Row style={{ justifyContent: 'space-between', marginBottom: 8, alignItems: 'flex-start' }}>
+            <HeadL k="next14" />
+            <Sub>{t('tap_day')}</Sub>
           </Row>
           <ForecastChart days={forecast.days} shortDate={sf?.date} />
-          <Sub style={{ marginTop: 8, fontSize: 11 }}>
-            Includes your bills, salary week, festivals and the Mumbai rain forecast.
-          </Sub>
+          <Sub style={{ marginTop: 8, fontSize: 11 }}>{t('includes')}</Sub>
         </Card>
       ) : null}
 
@@ -83,38 +85,38 @@ export default function Munimji() {
         <Card>
           <Pressable onPress={() => setWhy(!why)}>
             <Row style={{ justifyContent: 'space-between' }}>
-              <H>Kyun? (Why)</H>
+              <HeadL k="why" />
               <Ionicons name={why ? 'chevron-up' : 'chevron-down'} size={20} color={C.muted} />
             </Row>
           </Pressable>
-          {why && sf.drivers.map((d, i) => (
-            <Row key={i} style={{ justifyContent: 'space-between', paddingVertical: 7, borderBottomWidth: i < sf.drivers.length - 1 ? 1 : 0, borderColor: C.border }}>
-              <Row style={{ gap: 8, flex: 1 }}>
-                <Ionicons name={d.type === 'outflow' ? 'arrow-up-circle' : d.type === 'inflow_dip' ? 'trending-down' : 'arrow-down-circle'} size={18}
-                  color={d.type === 'outflow' || d.type === 'inflow_dip' ? C.danger : C.success} />
-                <Text style={{ color: C.text, flex: 1 }}>{d.label}</Text>
+          {why && sf.drivers.map((d, i) => {
+            const out = d.type === 'outflow' || d.type === 'inflow_dip';
+            return (
+              <Row key={i} style={{ justifyContent: 'space-between', paddingVertical: 8, borderBottomWidth: i < sf.drivers.length - 1 ? 1 : 0, borderColor: C.border }}>
+                <Row style={{ gap: 8, flex: 1 }}>
+                  <Ionicons name={d.type === 'outflow' ? 'arrow-up-circle' : d.type === 'inflow_dip' ? 'trending-down' : 'arrow-down-circle'} size={18} color={out ? C.danger : C.success} />
+                  <Text style={{ color: C.text, flex: 1 }}>{labelL(d.label, lang)}</Text>
+                </Row>
+                <Text style={{ fontWeight: '800', color: out ? C.danger : C.success }}>{out ? '−' : '+'}{inr(d.amount)}</Text>
               </Row>
-              <Text style={{ fontWeight: '800', color: d.type === 'outflow' || d.type === 'inflow_dip' ? C.danger : C.success }}>
-                {d.type === 'outflow' || d.type === 'inflow_dip' ? '−' : '+'}{inr(d.amount)}
-              </Text>
-            </Row>
-          ))}
-          <Sub style={{ marginTop: 8, fontSize: 11 }}>Every number here is computed, not written by AI.</Sub>
+            );
+          })}
+          <Sub style={{ marginTop: 8, fontSize: 11 }}>{t('computed')}</Sub>
         </Card>
       ) : null}
 
-      {sf && !plan && !result ? <Btn title="Make a plan" icon="sparkles" onPress={getPlan} loading={busy === 'plan'} /> : null}
+      {sf && !plan && !result ? <Btn title={t('make_plan')} icon="sparkles" onPress={getPlan} loading={busy === 'plan'} /> : null}
       {err ? <Card tone="danger"><Sub>{err}</Sub></Card> : null}
 
       {plan ? (
         <View style={{ marginTop: 4 }}>
-          <H style={{ marginBottom: 8 }}>Munimji's plan</H>
-          {plan.plan.narrative ? (
+          <HeadL k="plan_title" style={{ marginBottom: 8 }} />
+          {narrative ? (
             <Card tone="tint">
-              <Text style={{ fontSize: 16, lineHeight: 23, color: C.navy, fontWeight: '600' }}>{plan.plan.narrative.hi}</Text>
-              <Sub style={{ marginTop: 6 }}>{plan.plan.narrative.en}</Sub>
-              <Pressable onPress={() => playUrl(`/api/tts/stream?lang=hi&text=${encodeURIComponent(plan.plan.narrative!.hi)}`)} style={{ marginTop: 8 }}>
-                <Row style={{ gap: 6 }}><Ionicons name="volume-high" size={18} color={C.blue} /><Text style={{ color: C.blue, fontWeight: '800' }}>Munimji se suniye</Text></Row>
+              <Text style={{ fontSize: 16, lineHeight: 24, color: C.navy, fontWeight: '600' }}>{lang === 'en' ? narrative.en : narrative.hi}</Text>
+              {lang !== 'en' ? <Sub style={{ marginTop: 6 }}>{narrative.en}</Sub> : null}
+              <Pressable onPress={() => playUrl(`/api/tts/stream?lang=${lang === 'en' ? 'en' : 'hi'}&text=${encodeURIComponent(lang === 'en' ? narrative.en : narrative.hi)}`)} style={{ marginTop: 10 }}>
+                <Row style={{ gap: 6 }}><Ionicons name="volume-high" size={20} color={C.blue} /><Text style={{ color: C.blue, fontWeight: '800' }}>{t('hear_munimji')}</Text></Row>
               </Pressable>
             </Card>
           ) : null}
@@ -129,14 +131,14 @@ export default function Munimji() {
                     </View>
                     <View style={{ flex: 1 }}>
                       <Row style={{ justifyContent: 'space-between' }}>
-                        <Pill tone={o.credit ? 'warn' : 'success'} text={o.credit ? 'LOAN' : 'NO LOAN'} />
+                        <Pill tone={o.credit ? 'warn' : 'success'} text={o.credit ? t('loan') : t('no_loan')} />
                         <Text style={{ fontWeight: '900', color: C.success }}>+{inr(o.amount)}</Text>
                       </Row>
                       <Text style={{ fontWeight: '800', color: C.text, marginTop: 6 }}>{o.title}</Text>
                       <Sub style={{ marginTop: 2 }}>{o.subtitle}</Sub>
                       {o.impact ? <Text style={{ marginTop: 6, color: C.success, fontWeight: '800' }}>↳ {o.impact}</Text> : null}
                     </View>
-                    <Ionicons name={on ? 'checkbox' : 'square-outline'} size={24} color={on ? C.blue : C.muted} />
+                    <Ionicons name={on ? 'checkbox' : 'square-outline'} size={26} color={on ? C.blue : C.muted} />
                   </Row>
                 </Card>
               </Pressable>
@@ -145,8 +147,8 @@ export default function Munimji() {
           {plan.plan.credit_note ? (
             <Card tone="tint"><Row style={{ gap: 8, alignItems: 'flex-start' }}><Ionicons name="shield-checkmark" size={18} color={C.navy} /><Sub style={{ flex: 1, color: C.navy }}>{plan.plan.credit_note}</Sub></Row></Card>
           ) : null}
-          <Btn title={`Haan, karo (${sel.length})`} icon="checkmark-done" onPress={approve} loading={busy === 'approve'} disabled={!sel.length} />
-          <Sub style={{ textAlign: 'center', marginTop: 8, fontSize: 11 }}>Nothing happens without your approval (rule R1).</Sub>
+          <Btn title={t('haan_karo', { n: sel.length })} icon="checkmark-done" onPress={approve} loading={busy === 'approve'} disabled={!sel.length} />
+          <Sub style={{ textAlign: 'center', marginTop: 8, fontSize: 12 }}>{t('approval_note')}</Sub>
         </View>
       ) : null}
 
@@ -156,22 +158,22 @@ export default function Munimji() {
             <Card key={i} tone={r.ok ? undefined : 'danger'}>
               {r.kind === 'collect_udhaar' && r.ok ? (
                 <>
-                  <Row style={{ gap: 8 }}><Ionicons name="paper-plane" size={20} color={C.blue} /><H>Payment links sent · {r.result.sent.length}</H></Row>
+                  <Row style={{ gap: 8 }}><Ionicons name="paper-plane" size={20} color={C.blue} /><H>{t('links_sent', { n: r.result.sent.length })}</H></Row>
                   {r.result.sent.map((l: any) => (
                     <Row key={l.link_id} style={{ justifyContent: 'space-between', paddingVertical: 6 }}>
                       <Text style={{ color: C.text }}>{l.customer}</Text>
                       <Row style={{ gap: 10 }}>
                         <Text style={{ fontWeight: '800' }}>{inr(l.amount)}</Text>
-                        <Pressable onPress={() => Share.share({ message: l.message })}><Ionicons name="logo-whatsapp" size={20} color={C.success} /></Pressable>
+                        <Pressable onPress={() => Share.share({ message: l.message })}><Ionicons name="logo-whatsapp" size={22} color={C.success} /></Pressable>
                       </Row>
                     </Row>
                   ))}
-                  <Sub style={{ marginTop: 4 }}>Sent politely in your shop's name. Quiet hours 7 pm–8 am respected.</Sub>
+                  <Sub style={{ marginTop: 4 }}>{t('links_note')}</Sub>
                 </>
               ) : r.kind === 'split_supplier' && r.ok ? (
                 <>
                   <Row style={{ gap: 8 }}><Ionicons name="swap-horizontal" size={20} color={C.blue} /><H>{r.result.payee}</H></Row>
-                  <Sub style={{ marginTop: 4 }}>{inr(r.result.paid_on_due)} on due date · {inr(r.result.deferred)} on {shortDate(r.result.new_date)}</Sub>
+                  <Sub style={{ marginTop: 4 }}>{inr(r.result.paid_on_due)} · {inr(r.result.deferred)} → {dayL(r.result.new_date, lang)}</Sub>
                   <Text style={{ marginTop: 6, color: C.text, fontStyle: 'italic' }}>“{r.result.supplier_message}”</Text>
                 </>
               ) : (
@@ -182,9 +184,9 @@ export default function Munimji() {
           <Card tone={result.verify?.shortfall_after ? 'warn' : 'success'}>
             <Row style={{ gap: 8 }}>
               <Ionicons name={result.verify?.shortfall_after ? 'time' : 'checkmark-circle'} size={22} color={result.verify?.shortfall_after ? '#9A6200' : C.success} />
-              <H>{result.verify?.shortfall_after ? `Links sent · gap still ${inr(result.verify.shortfall_after.gap_likely)} until customers pay` : 'Gap closed: Thursday is safe'}</H>
+              <H style={{ flex: 1 }}>{result.verify?.shortfall_after ? t('gap_still', { x: inr(result.verify.shortfall_after.gap_likely) }) : t('gap_closed')}</H>
             </Row>
-            <Sub style={{ marginTop: 4 }}>Munimji counts money only when it actually arrives. Watch the gap shrink as each customer pays.</Sub>
+            <Sub style={{ marginTop: 4 }}>{t('counts_arrival')}</Sub>
           </Card>
         </View>
       ) : null}

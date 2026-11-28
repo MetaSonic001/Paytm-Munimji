@@ -21,6 +21,7 @@
 - `backend/app/` — FastAPI app, routes, websocket hub
 - `backend/app/mcp_server.py` — the MCP server (single source of tools)
 - `backend/app/services/` — forecast, diagnosis, policy, planner, ocr, voice, rag, llm
+- `backend/app/insights.py` (`GET /api/insights`), `tips.py` (trilingual suggestions), `explain.py` (`GET /api/explain`: a screen read aloud) — merchant-facing insights, all deterministic
 - `backend/data_gen/` — synthetic data + documents generator, DB seeding
 - `data/` — research facts, calendar, weather, docs (khata/bills), RAG corpus, generated CSVs
 - `mobile/` — Expo merchant app
@@ -43,3 +44,4 @@
 4. No customer messages 19:00–08:00 (simulated clock aware); ≤1 reminder per customer per 3 days.
 5. Everything works without a Groq key except voice/LLM features (graceful degrade).
 6. Every synthetic number is labelled as simulation in the UI.
+7. Insights, suggestions and spoken screen explanations are fixed templates over computed numbers (no LLM), in en / hi / mr. The merchant's language (`state.lang`, `POST /api/prefs/lang`) drives the app labels, Munimji's voice and the Soundbox.

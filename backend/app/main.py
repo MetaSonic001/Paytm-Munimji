@@ -81,6 +81,10 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Munimji API", lifespan=lifespan)
 from .console import router as console_router  # noqa: E402
 app.include_router(console_router)
+from .insights import router as insights_router  # noqa: E402
+app.include_router(insights_router)
+from .explain import router as explain_router  # noqa: E402
+app.include_router(explain_router)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 app.mount("/static", StaticFiles(directory=str(config.STATIC)), name="static")
 
@@ -177,6 +181,16 @@ def set_prefs(b: Prefs):
     return st
 
 
+@app.post("/api/prefs/lang")
+def set_lang(lang: str):
+    """The merchant's language for the app, Munimji's voice and the Soundbox (hi | mr | en)."""
+    if lang not in ("hi", "mr", "en"):
+        raise HTTPException(400, "lang must be hi, mr or en")
+    db.ex("UPDATE state SET lang=%s WHERE merchant_id=%s", (lang, M))
+    events.emit("prefs_updated", {"lang": lang})
+    return {"lang": lang}
+
+
 @app.post("/api/prefs/speak-now")
 def prefs_speak_now(minutes: int = 30):
     """'Customers have left': let the Soundbox speak money details for the next N minutes."""
@@ -187,11 +201,21 @@ def prefs_speak_now(minutes: int = 30):
 
 @app.get("/api/forecast")
 def get_forecast():
+    if not tools.is_active(M):
+        # Before activation + consent Munimji has no right to the merchant's bank or cash numbers: send only what Paytm sees.
+        return {"merchant_id": M, "today": config.DEMO_TODAY.isoformat(), "locked": True, "opening_balance": None,
+                "bank_balance": None, "cash_in_hand": None, "model": "", "coverage": forecast.coverage(M),
+                "days": [], "shortfall": None, "compute_ms": 0}
     return forecast.cash_forecast(M)
 
 
 @app.get("/api/briefing")
 async def briefing(lang: str = "hi", device: str = "app"):
+    if not tools.is_active(M):
+        if device == "soundbox":
+            return {"text": "", "audio_url": None, "shortfall": None, "private": True, "inactive": True}
+        text = tools.INACTIVE.get(lang, tools.INACTIVE["hi"])
+        return {"text": text, "audio_url": stream_url(text, lang), "shortfall": None, "inactive": True}
     f = await run_in_threadpool(forecast.cash_forecast, M)
     text = briefing_text(f, lang)
     if device == "soundbox":
@@ -221,6 +245,8 @@ def payables():
 # ---------------- plan (LangGraph loop) ----------------
 @app.post("/api/plan")
 def plan():
+    if not tools.is_active(M):
+        raise HTTPException(409, "Activate Munimji first")
     return agent.start_loop(M)
 
 
@@ -415,6 +441,9 @@ async def respond(text: str, lang_hint: str, timings: dict, device: str | None =
     lang = lang if lang in voice.VOICES else lang_hint
     if woke and not q:
         res = {"reply": GREET.get(lang, GREET["hi"]), "reply_en": GREET["en"], "facts": {}, "tools": [], "intent": "greet", "route": "wake"}
+    elif not tools.is_active(M):
+        res = {"reply": tools.INACTIVE.get(lang, tools.INACTIVE["hi"]), "reply_en": tools.INACTIVE["en"], "facts": {}, "tools": [],
+               "intent": "inactive", "route": "inactive"}
     elif (g := intent.guard(q)):
         res = {**intent.guarded_reply(g, lang), "route": "guard"}
         events.trace("guard: blocked", {"kind": g, "text": q[:60]}, via="policy")

@@ -6,6 +6,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StoreProvider, useStore } from '../lib/store';
 import { C } from '../lib/theme';
 import { Toast } from '../ui/kit';
+import { NarrationHost } from '../ui/Suniye';
 
 function ToastHost() {
   const { toast } = useStore();
@@ -23,7 +24,9 @@ export default function RootLayout() {
             <Stack.Screen name="onboard" options={{ presentation: 'modal' }} />
             <Stack.Screen name="scan" options={{ presentation: 'modal' }} />
             <Stack.Screen name="privacy" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="salah" options={{ presentation: 'modal' }} />
           </Stack>
+          <NarrationHost />
           <ToastHost />
         </View>
       </StoreProvider>

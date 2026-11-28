@@ -8,7 +8,7 @@ export const API = (process.env.EXPO_PUBLIC_API_URL || `http://${metroHost || 'l
 export type Day = {
   date: string; weekday: string; inflow_p10: number; inflow_p50: number; inflow_p90: number; outflow: number;
   outflow_items: { label: string; kind: string; amount: number }[]; balance_p10: number; balance_p50: number;
-  balance_p90: number; p_short: number; festival: string; salary_week: boolean; extra_inflow: number;
+  balance_p90: number; p_short: number; festival: string; salary_week: boolean; extra_inflow: number; rain_mm: number;
 };
 export type Driver = { label: string; amount: number; type: 'outflow' | 'inflow_dip' | 'opening' | 'inflow' };
 export type Shortfall = {
@@ -31,6 +31,21 @@ export type Udhaar = {
   id: number; customer: string; customer_local: string | null; amount: number; given_date: string; status: string;
 };
 
+export type Suggestion = {
+  id: string; tone: 'danger' | 'warn' | 'info' | 'success'; icon: string; title: string; title_hi: string; body: string;
+  title_l?: Record<string, string>; body_l?: Record<string, string>;
+  cta: { label: string; route: string };
+};
+export type Insights = {
+  as_of: string; series: { date: string; paytm: number; other: number | null; cash: number | null; total: number; paytm_txns: number }[];
+  kpis: { week: number; prev_week: number; week_change_pct: number | null; avg_day: number; paytm_txns_week: number; best_weekday: string;
+    best_weekday_avg: number; best_weekday_lift_pct: number | null; slow_weekday: string; salary_week_lift_pct: number | null };
+  weekday_avg: { day: string; avg: number }[]; mix_30d: { paytm: number; other: number | null; cash: number | null };
+  upcoming: { id: number; payee: string; kind: string; amount: number; due_date: string; flexible: boolean; source: string }[];
+  upcoming_total: number; daily_edi: number; edi_lender: string | null; suggestions: Suggestion[];
+  coverage: { score: number; sources: Record<string, boolean> };
+};
+
 async function req<T>(path: string, init?: RequestInit): Promise<T> {
   const r = await fetch(API + path, init);
   if (!r.ok) {
@@ -50,8 +65,13 @@ export const api = {
   prefs: () => req<any>('/api/prefs'),
   setPrefs: (p: { soundbox: boolean; preset: string; answers: string; payment_updates: string }) =>
     req<any>('/api/prefs', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(p) }),
+  setLang: (lang: string) => req<any>(`/api/prefs/lang?lang=${lang}`, { method: 'POST' }),
   speakNow: (minutes = 30) => req<any>(`/api/prefs/speak-now?minutes=${minutes}`, { method: 'POST' }),
   briefing: (lang = 'hi') => req<{ text: string; audio_url: string | null; shortfall: Shortfall | null }>(`/api/briefing?lang=${lang}`),
+  insights: () => req<Insights>('/api/insights'),
+  explain: (screen: string, lang: string, extra: Record<string, string | number> = {}) =>
+    req<{ text: string; text_en: string; audio_url: string; lang: string }>(`/api/explain?screen=${screen}&lang=${lang}` +
+      Object.entries(extra).map(([k, v]) => `&${k}=${encodeURIComponent(String(v))}`).join('')),
   udhaar: () => req<{ open_total: number; open_count: number; entries: Udhaar[] }>('/api/udhaar'),
   payables: () => req<{ payables: any[] }>('/api/payables'),
   plan: () => req<{ thread_id: string; plan: Plan }>('/api/plan', { method: 'POST' }),

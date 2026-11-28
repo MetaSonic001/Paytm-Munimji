@@ -8,11 +8,12 @@ import { abs, api } from '../lib/api';
 import { useStore } from '../lib/store';
 import { C, inr, R } from '../lib/theme';
 import { Btn, Card, H, Pill, Row, Sub } from '../ui/kit';
+import { Locked } from '../ui/Locked';
 
 export default function Scan() {
   const insets = useSafeAreaInsets();
   const { kind = 'khata' } = useLocalSearchParams<{ kind: string }>();
-  const { refresh, setToast } = useStore();
+  const { refresh, setToast, activated } = useStore();
   const [samples, setSamples] = useState<{ kind: string; name: string; url: string }[]>([]);
   const [img, setImg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -57,6 +58,14 @@ export default function Scan() {
   };
   const retake = () => { setImg(null); setRes(null); setData(null); setErr(null); };
 
+  if (!activated) {
+    return (
+      <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ padding: 16, paddingTop: insets.top + 14 }}>
+        <Pressable onPress={() => router.back()} hitSlop={10} style={{ alignSelf: 'flex-end' }}><Ionicons name="close" size={28} color={C.muted} /></Pressable>
+        <Locked k="lock_scan" icon="camera" />
+      </ScrollView>
+    );
+  }
   return (
     <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={{ padding: 16, paddingTop: insets.top + 12, paddingBottom: 40 }}>
       <Row style={{ justifyContent: 'space-between', marginBottom: 8 }}>

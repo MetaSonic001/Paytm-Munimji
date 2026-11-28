@@ -1,114 +1,148 @@
+import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
-import { LayoutChangeEvent, Platform, Pressable, Text, View } from 'react-native';
-import Svg, { Circle, G, Line, Path, Rect, Text as SvgText } from 'react-native-svg';
+import { LayoutChangeEvent, Pressable, Text, View } from 'react-native';
+import Svg, { Circle, ClipPath, Defs, G, Line, LinearGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
 import { Day } from '../lib/api';
+import { chanceWords, dayL, inrWords, Key, labelL, weekdayInitial } from '../lib/i18n';
 import { C, inr } from '../lib/theme';
+import { FONT, LegendRow, niceTicks } from './charts';
+import { SuniyeButton, useT } from './Suniye';
 
-const FONT = Platform.select({ web: 'system-ui, -apple-system, Segoe UI, sans-serif', default: undefined });
-const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+type Risk = 'safe' | 'tight' | 'short';
+export const riskOf = (d: Day): Risk => (d.p_short >= 0.5 ? 'short' : d.p_short >= 0.2 ? 'tight' : 'safe');
+const RISK: Record<Risk, { bg: string; fg: string; k: Key }> = {
+  safe: { bg: C.successBg, fg: C.success, k: 'r_safe' },
+  tight: { bg: C.warnBg, fg: '#9A6200', k: 'r_tight' },
+  short: { bg: C.dangerBg, fg: C.danger, k: 'r_short' },
+};
+const ROUTINE = new Set(['daily_expense', 'edi']);
 
-/** ₹ in short Indian form for axis labels: ₹12K, ₹1.2L */
-function short(n: number) {
-  const a = Math.abs(n), s = n < 0 ? '−' : '';
-  if (a >= 1e5) return `${s}₹${(a / 1e5).toFixed(a >= 1e6 ? 0 : 1)}L`;
-  if (a >= 1e3) return `${s}₹${Math.round(a / 1e3)}K`;
-  return `${s}₹${Math.round(a)}`;
+/** Two-week calendar: every day coloured by the chance that money runs short. Readable without numbers. */
+function RiskCalendar({ days, sel, onSel }: { days: Day[]; sel: number; onSel: (i: number) => void }) {
+  const { t, lang } = useT();
+  const rows = [days.slice(0, 7), days.slice(7, 14)];
+  return (
+    <View style={{ gap: 6, marginBottom: 12 }}>
+      {rows.map((r, ri) => (
+        <View key={ri} style={{ flexDirection: 'row', gap: 6 }}>
+          {r.map((d, j) => {
+            const i = ri * 7 + j, rk = RISK[riskOf(d)], on = i === sel;
+            const bigPay = d.outflow_items.some((o) => !ROUTINE.has(o.kind));
+            return (
+              <Pressable key={d.date} onPress={() => onSel(i)} accessibilityLabel={`${dayL(d.date, lang)}: ${t(rk.k)}`}
+                style={{ flex: 1, alignItems: 'center', paddingVertical: 6, borderRadius: 10, backgroundColor: rk.bg, borderWidth: 2, borderColor: on ? C.navy : 'transparent' }}>
+                <Text style={{ fontSize: 10, color: C.muted, fontWeight: '700' }} numberOfLines={1}>{i === 0 ? t('today') : weekdayInitial(d.date, lang)}</Text>
+                <Text style={{ fontSize: 16, fontWeight: '900', color: rk.fg }}>{new Date(d.date + 'T00:00:00').getDate()}</Text>
+                <View style={{ width: 5, height: 5, borderRadius: 3, marginTop: 2, backgroundColor: bigPay ? C.navy : 'transparent' }} />
+              </Pressable>
+            );
+          })}
+        </View>
+      ))}
+      <LegendRow items={[{ color: C.success, label: t('r_safe') }, { color: C.warn, label: t('r_tight') }, { color: C.danger, label: t('r_short') }, { color: C.navy, label: t('big_pay') }]} />
+    </View>
+  );
 }
-function ticks(min: number, max: number) {
-  const span = max - min || 1, raw = span / 4, mag = Math.pow(10, Math.floor(Math.log10(raw)));
-  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((x) => x >= raw) ?? raw;
-  const out: number[] = [];
-  for (let v = Math.floor(min / step) * step; v <= max + step * 0.01; v += step) out.push(Math.round(v));
-  return out;
-}
 
-const money = (v: number) => (v < 0 ? `${inr(-v)} short` : `${inr(v)} in hand`);
-
-/** 14-day projected money in hand: likely line, P10–P90 range, ₹0 line, big payments, tap a day for detail. */
+/** 14-day projected money in hand: likely line, good/bad-day range, ₹0 line, tap any day for the full breakdown. */
 export function ForecastChart({ days, shortDate }: { days: Day[]; shortDate?: string | null }) {
+  const { t, lang } = useT();
   const [w, setW] = useState(320);
   const si = shortDate ? days.findIndex((d) => d.date === shortDate) : -1;
-  const [sel, setSel] = useState<number | null>(null);
+  const [sel, setSel] = useState<number>(si >= 0 ? si : 0);
   if (!days.length) return null;
-  const h = 200, padL = 40, padR = 8, padT = 10, padB = 24;
-  const t = ticks(Math.min(0, ...days.map((d) => d.balance_p10)), Math.max(...days.map((d) => d.balance_p90)));
-  const lo = t[0], hi = t[t.length - 1];
+  const h = 190, padL = 56, padR = 10, padT = 30, padB = 22;
+  const tk = niceTicks(Math.min(0, ...days.map((d) => d.balance_p10)), Math.max(...days.map((d) => d.balance_p90)), 4);
+  const lo = tk[0], hi = tk[tk.length - 1];
   const x = (i: number) => padL + (i * (w - padL - padR)) / (days.length - 1);
   const y = (v: number) => padT + ((hi - v) * (h - padT - padB)) / (hi - lo || 1);
-  const band = days.map((d, i) => `${i ? 'L' : 'M'}${x(i)},${y(d.balance_p90)}`).join(' ') + ' ' +
-    days.slice().reverse().map((d, j) => `L${x(days.length - 1 - j)},${y(d.balance_p10)}`).join(' ') + ' Z';
-  const line = days.map((d, i) => `${i ? 'L' : 'M'}${x(i)},${y(d.balance_p50)}`).join(' ');
-  const focus = sel ?? (si >= 0 ? si : null);
-  const fd = focus !== null ? days[focus] : null;
-  const label = (d: Day) => { const dt = new Date(d.date + 'T00:00:00'); return `${DAYS[dt.getDay()]} ${dt.getDate()} ${MON[dt.getMonth()]}`; };
+  const pathOf = (k: 'balance_p10' | 'balance_p50' | 'balance_p90') => days.map((d, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(d[k]).toFixed(1)}`).join(' ');
+  const band = pathOf('balance_p90') + ' ' + days.slice().reverse().map((d, j) => `L${x(days.length - 1 - j)},${y(d.balance_p10)}`).join(' ') + ' Z';
+  const line = pathOf('balance_p50');
+  const area = `${line} L${x(days.length - 1)},${y(0)} L${x(0)},${y(0)} Z`;
+  const fd = days[sel];
+  const rk = RISK[riskOf(fd)];
   const colW = (w - padL - padR) / Math.max(1, days.length - 1);
+  const bx = Math.min(Math.max(x(sel), padL + 48), w - padR - 48);
+  const val = fd.balance_p50;
+  const money = (v: number) => (v < 0 ? t('x_short', { x: inr(-v) }) : t('x_hand', { x: inr(v) }));
 
   return (
-    <View onLayout={(e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width)}>
-      <Svg width={w} height={h}>
-        {t.map((v) => (
-          <G key={v}>
-            <Line x1={padL} x2={w - padR} y1={y(v)} y2={y(v)} stroke={v === 0 ? C.danger : '#E6ECF2'} strokeWidth={1} strokeDasharray={v === 0 ? '4 4' : undefined} />
-            <SvgText x={padL - 6} y={y(v) + 3.5} fontSize={10} fill={v === 0 ? C.danger : C.muted} textAnchor="end" fontFamily={FONT}>{short(v)}</SvgText>
-          </G>
-        ))}
-        {lo < 0 && <Rect x={padL} y={y(0)} width={w - padL - padR} height={y(lo) - y(0)} fill={C.dangerBg} opacity={0.55} />}
-        <Path d={band} fill={C.blue} opacity={0.18} />
-        <Path d={line} stroke={C.navy} strokeWidth={2} fill="none" strokeLinejoin="round" />
-        {days.map((d, i) => (d.outflow > 12000 ? <Rect key={'o' + i} x={x(i) - 4} y={h - padB - 6} width={8} height={4} rx={2} fill={C.warn} /> : null))}
-        {focus !== null && fd ? (
-          <>
-            <Line x1={x(focus)} x2={x(focus)} y1={padT} y2={h - padB} stroke={focus === si ? C.danger : '#9AA5B4'} strokeWidth={1} />
-            <Circle cx={x(focus)} cy={y(fd.balance_p50)} r={5} fill={fd.balance_p50 < 0 ? C.danger : C.navy} stroke={C.white} strokeWidth={2} />
-          </>
-        ) : null}
-        {days.map((d, i) => (i === 0 || i === si || (i % 3 === 0 && (si < 0 || Math.abs(i - si) > 1)) ? (
-          <SvgText key={d.date} x={Math.min(Math.max(x(i), padL + 10), w - padR - 12)} y={h - 6} fontSize={10} fontFamily={FONT}
-            fill={i === si ? C.danger : C.muted} textAnchor="middle" fontWeight={i === si || i === 0 ? '600' : 'normal'}>
-            {i === 0 ? 'Today' : label(d).split(' ').slice(0, 2).join(' ')}
+    <View>
+      <RiskCalendar days={days} sel={sel} onSel={setSel} />
+      <View onLayout={(e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width)}>
+        <Svg width={w} height={h}>
+          <Defs>
+            <LinearGradient id="fUp" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor={C.navy} stopOpacity={0.22} /><Stop offset="1" stopColor={C.navy} stopOpacity={0.02} /></LinearGradient>
+            <LinearGradient id="fDn" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor={C.danger} stopOpacity={0.04} /><Stop offset="1" stopColor={C.danger} stopOpacity={0.3} /></LinearGradient>
+            <ClipPath id="above"><Rect x={0} y={0} width={w} height={y(0)} /></ClipPath>
+            <ClipPath id="below"><Rect x={0} y={y(0)} width={w} height={h} /></ClipPath>
+          </Defs>
+          {tk.map((v) => (
+            <G key={v}>
+              <Line x1={padL} x2={w - padR} y1={y(v)} y2={y(v)} stroke={v === 0 ? C.danger : '#EDF1F5'} strokeWidth={1} strokeDasharray={v === 0 ? '4 4' : undefined} />
+              <SvgText x={padL - 6} y={y(v) + 3.5} fontSize={10} fill={v === 0 ? C.danger : C.muted} textAnchor="end" fontFamily={FONT}>{inr(v)}</SvgText>
+            </G>
+          ))}
+          <Path d={band} fill="#9CC7F0" opacity={0.28} />
+          <Path d={area} fill="url(#fUp)" clipPath="url(#above)" />
+          <Path d={area} fill="url(#fDn)" clipPath="url(#below)" />
+          <Path d={line} stroke={C.navy} strokeWidth={2} fill="none" strokeLinejoin="round" strokeLinecap="round" />
+          {days.map((d, i) => (d.outflow_items.some((o) => !ROUTINE.has(o.kind))
+            ? <Circle key={'p' + i} cx={x(i)} cy={h - padB} r={3} fill={C.navy} stroke={C.white} strokeWidth={1.5} /> : null))}
+          <Line x1={x(sel)} x2={x(sel)} y1={padT - 4} y2={h - padB} stroke={rk.fg} strokeWidth={1} strokeDasharray="2 3" />
+          <Circle cx={x(sel)} cy={y(val)} r={5.5} fill={val < 0 ? C.danger : C.navy} stroke={C.white} strokeWidth={2} />
+          <Rect x={bx - 48} y={2} width={96} height={20} rx={10} fill={val < 0 ? C.danger : C.navy} />
+          <SvgText x={bx} y={16} fontSize={11} fontWeight="700" fill={C.white} textAnchor="middle" fontFamily={FONT}>
+            {val < 0 ? t('x_short', { x: inrWords(-val, lang) }) : inrWords(val, lang)}
           </SvgText>
-        ) : null))}
-      </Svg>
-      {/* tap targets: one column per day (plain Pressables work the same on iOS, Android and web) */}
-      <View style={{ position: 'absolute', left: padL - colW / 2, top: 0, height: h, width: w - padL - padR + colW, flexDirection: 'row' }}>
-        {days.map((d, i) => <Pressable key={'hit' + i} accessibilityLabel={`Show ${label(d)}`} onPress={() => setSel(i)} style={{ flex: 1 }} />)}
-      </View>
-
-      {fd ? (
-        <View style={{ marginTop: 6, padding: 10, borderRadius: 10, backgroundColor: fd.balance_p50 < 0 ? C.dangerBg : C.bg }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <Text style={{ fontWeight: '700', color: C.text }}>{label(fd)}</Text>
-            <Text style={{ fontWeight: '800', color: fd.balance_p50 < 0 ? C.danger : C.text }}>{fd.balance_p50 < 0 ? `${inr(-fd.balance_p50)} short` : `${inr(fd.balance_p50)} in hand`}</Text>
-          </View>
-          <Text style={{ fontSize: 12, color: C.muted, marginTop: 2 }}>
-            Bad day: {money(fd.balance_p10)} · good day: {money(fd.balance_p90)}{fd.outflow > 0 ? ` · payments due ${inr(fd.outflow)}` : ''}
-          </Text>
+          {days.map((d, i) => (i === 0 || i === sel || (i % 4 === 0 && Math.abs(i - sel) > 1) ? (
+            <SvgText key={d.date} x={Math.min(Math.max(x(i), padL + 12), w - padR - 16)} y={h - 5} fontSize={10} fontFamily={FONT}
+              fill={i === sel ? C.text : C.muted} textAnchor="middle" fontWeight={i === sel ? '700' : 'normal'}>
+              {i === 0 ? t('today') : dayL(d.date, lang, false)}
+            </SvgText>
+          ) : null))}
+        </Svg>
+        <View style={{ position: 'absolute', left: padL - colW / 2, top: 0, height: h, width: w - padL - padR + colW, flexDirection: 'row' }}>
+          {days.map((d, i) => <Pressable key={'hit' + i} accessibilityLabel={dayL(d.date, lang)} onPress={() => setSel(i)} style={{ flex: 1 }} />)}
         </View>
-      ) : (
-        <Text style={{ fontSize: 12, color: C.muted, marginTop: 6 }}>Tap any day to see the amount.</Text>
-      )}
+      </View>
+      <LegendRow items={[{ color: C.navy, label: t('likely_line'), shape: 'line' }, { color: '#BBD8F4', label: t('range') }]} />
 
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginTop: 8 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><View style={{ width: 16, height: 2, backgroundColor: C.navy }} /><Text style={{ fontSize: 11, color: C.muted }}>Likely</Text></View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><View style={{ width: 14, height: 10, backgroundColor: C.blue, opacity: 0.25, borderRadius: 2 }} /><Text style={{ fontSize: 11, color: C.muted }}>Good to bad day</Text></View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><View style={{ width: 8, height: 4, backgroundColor: C.warn, borderRadius: 2 }} /><Text style={{ fontSize: 11, color: C.muted }}>Big payment</Text></View>
+      {/* the selected day, explained */}
+      <View style={{ marginTop: 12, borderRadius: 14, borderWidth: 1, borderColor: C.border, overflow: 'hidden' }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 12, backgroundColor: rk.bg, gap: 8 }}>
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontWeight: '800', color: C.text, fontSize: 15 }}>{dayL(fd.date, lang)}{sel === 0 ? ` · ${t('today')}` : ''}</Text>
+            <Text style={{ fontSize: 12, color: rk.fg, fontWeight: '700' }}>{t(rk.k)}{fd.p_short >= 0.05 ? ` · ${chanceWords(fd.p_short, lang)} (${Math.round(fd.p_short * 100)}%)` : ''}</Text>
+          </View>
+          <View style={{ alignItems: 'flex-end' }}>
+            <Text style={{ fontSize: 11, color: C.muted }}>{val < 0 ? t('short_by') : t('in_hand')}</Text>
+            <Text style={{ fontWeight: '900', fontSize: 18, color: val < 0 ? C.danger : C.text }}>{inr(Math.abs(val))}</Text>
+          </View>
+        </View>
+        <View style={{ padding: 12, gap: 8 }}>
+          <Row2 icon="arrow-down-circle" color={C.success} label={`${t('exp_sales')}${fd.salary_week ? ` · ${t('salary_week')}` : ''}${fd.festival ? ` · ${fd.festival}` : ''}`} value={`+${inr(fd.inflow_p50)}`} />
+          {fd.extra_inflow ? <Row2 icon="people" color={C.success} label={t('udhaar_back')} value={`+${inr(fd.extra_inflow)}`} /> : null}
+          {fd.outflow_items.map((o, k) => (
+            <Row2 key={k} icon={ROUTINE.has(o.kind) ? 'remove-circle-outline' : 'arrow-up-circle'} color={ROUTINE.has(o.kind) ? C.muted : C.danger}
+              label={labelL(o.label, lang)} value={`−${inr(o.amount)}`} strong={!ROUTINE.has(o.kind)} />
+          ))}
+          {fd.rain_mm >= 10 ? <Row2 icon="rainy" color={C.muted} label={t('rain_line', { mm: Math.round(fd.rain_mm) })} value="" /> : null}
+          <Text style={{ fontSize: 11, color: C.muted }}>{t('bad_good', { a: money(fd.balance_p10), b: money(fd.balance_p90) })}</Text>
+          <SuniyeButton screen="day" extra={{ day: fd.date }} small />
+        </View>
       </View>
     </View>
   );
 }
 
-export function MiniBars({ values, color = C.blue, height = 40 }: { values: number[]; color?: string; height?: number }) {
-  const [w, setW] = useState(200);
-  const max = Math.max(...values, 1);
-  const bw = w / values.length;
+function Row2({ icon, color, label, value, strong }: { icon: any; color: string; label: string; value: string; strong?: boolean }) {
   return (
-    <View onLayout={(e) => setW(e.nativeEvent.layout.width)}>
-      <Svg width={w} height={height}>
-        {values.map((v, i) => <Rect key={i} x={i * bw + 1} y={height - (v / max) * height} width={bw - 2} height={(v / max) * height} rx={2} fill={color} opacity={i === values.length - 1 ? 1 : 0.55} />)}
-      </Svg>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+      <Ionicons name={icon} size={16} color={color} />
+      <Text style={{ flex: 1, color: C.text, fontWeight: strong ? '700' : '400' }} numberOfLines={1}>{label}</Text>
+      <Text style={{ color: strong ? C.danger : C.text, fontWeight: strong ? '800' : '600' }}>{value}</Text>
     </View>
   );
 }
-
-export const fmt = inr;

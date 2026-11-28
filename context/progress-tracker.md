@@ -52,6 +52,28 @@ Update this file after every meaningful implementation change.
 - Console "Live today" panel; multilingual: Whisper forced to merchant language (gu/ta tested), rules answer + R8-checked translation.
 - DEMO_SCRIPT.md (stage script, judge-try list, fallbacks, tough questions). Tests: smoke ✓, demo_flow ✓, evals 39/39.
 
+## Completed (mobile app depth, 28 Nov)
+
+- Reviewed every mobile screen via Expo web screenshots (390 px, before/after); researched Paytm for Business (collections, settlements, insights), Khatabook/OkCredit (reminders, collection), fintech dashboards.
+- Backend `GET /api/insights` (`backend/app/insights.py`): visible sales series by channel (hidden channels stay null until consent / cash logging), 7-day KPIs, weekday averages (8 weeks), salary-week lift measured on the shop's own history, 30-day payment mix, payments due in 14 days + daily EDI, and ranked deterministic suggestions (gap, udhaar ageing, big payment, best weekday, festival, salary week, rain, QR mix, cash logging), each with one in-app action.
+- Mobile: new **Hisaab** tab (7/30/90-day sales stacked by channel with tap readout, KPI tiles, payment mix, best weekday, payments-due timeline); new **Munimji ki salah** modal; Home header now shows yesterday's sales + change vs same weekday + 14-day sparkline + channel chips (locked until shared), round quick actions, top-2 salah, "Coming up" payments; Munimji forecast now has a 14-day risk calendar, gradient above/below ₹0, value bubble and a per-day breakdown (sales, each payment, rain); Udhaar has ageing bar (0–7/8–14/15+ days), avatars, oldest debt, "Collect with Munimji", paid section. Tab bar label clipping fixed. Shared chart kit `mobile/src/ui/charts.tsx` uses the validated console palette.
+- Test `backend/tests/insights_test.py` (11 checks: consent hiding, KPI sums, tips match forecast/udhaar, valid actions): ALL PASS; privacy, demo_flow, smoke still ALL PASS; `tsc --noEmit` clean.
+- Demo note: before bank consent the best day reads Friday (Paytm QR only); after consent it is Sunday. Shows why partial data misleads.
+
+## Completed (works for every merchant, 28 Nov)
+
+- Low-literacy / Hindi-only review of the app: most labels were English, charts needed chart-reading, finance terms ("85% chance", "₹11K").
+- **Suniye (listen) on every screen:** `GET /api/explain?screen=home|munimji|day|hisaab|udhaar|salah&lang=hi|mr|en` returns a narration built from fixed templates over the screen's own numbers (no LLM) + an Edge TTS stream URL. Mobile `SuniyeButton` + `NarrationHost` (spoken text shown above the tab bar with English underneath). The forecast day panel has its own Suniye for the selected day.
+- **App in Hindi, Marathi or English:** `mobile/src/lib/i18n.ts` (~150 keys, plain words, Devanagari dates/weekdays, backend line items translated), header language switch saved via `POST /api/prefs/lang` (also used by Bolo and the briefing). Suggestions now carry `title_l` / `body_l` in all three languages (`backend/app/tips.py`). Reset restores Hindi.
+- Considered and not built: a "top customers for discounts" view. There is no per-customer purchase data (only daily totals and a name list), so it would need invented transactions, and discounts cut cash when the product's job is protecting it. With real Paytm payer data, a pilot could add "regular customers" and udhaar reliability instead.
+- `insights_test.py` now 34 checks (narrations in 3 languages match the screen numbers, language saved/refused/reset): ALL PASS; privacy, demo_flow, smoke ALL PASS; `tsc` clean.
+
+## Completed (activation gating + positioning, 28 Nov)
+
+- Found: before activation `/api/forecast` returned the bank balance and cash (no consent yet) and the Munimji tab showed a full forecast. Fixed: `tools.is_active()`; before activation `/api/forecast` returns `locked` with no bank/cash/days, `/api/plan` → 409, voice/ask replies "switch Munimji on" (`intent: inactive`), Soundbox briefing silent, insights return no tips/payables/EDI, `/api/explain` asks to activate (Hisaab reads Paytm QR sales only). App: shared `ui/Locked.tsx` on Munimji, Udhaar, Bolo and Scan; Home quick actions show a lock and open onboarding; Hisaab keeps Paytm QR sales with a "this is what Paytm sees today" banner. Console live panel shows "not activated yet".
+- Researched Paytm's current offer: AI Soundbox (Oct 2025, 11 languages, answers about Paytm payments/business), Business Khata (udhaar + reminders + payment links), partner loans, Paytm Intelligence (enterprise AI, Oct 2026). Comparison table in `project-overview.md`; pitch line and tough questions updated in `DEMO_SCRIPT.md`.
+- Tests: insights test with 8 new pre-activation checks, privacy, demo_flow, smoke (forecast-locked step), evals 39/39: ALL PASS. `tsc` clean (mobile, web).
+
 ## Next Up
 
 - Test on a real phone via Expo Go (LAN).

@@ -1,11 +1,14 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { api, Forecast, Udhaar, useEvents } from './api';
+import { api, Forecast, Insights, Udhaar, useEvents } from './api';
+import { Lang } from './i18n';
 
+export type Narration = { text: string; sub?: string; loading?: boolean } | null;
 type Toast = { title: string; body?: string; tone?: 'success' | 'info' | 'warn' } | null;
 type Store = {
   forecast: Forecast | null; merchant: any; udhaar: { open_total: number; open_count: number; entries: Udhaar[] } | null;
   activated: boolean; loading: boolean; error: string | null; toast: Toast; payments: any[];
-  prefs: any; resetKey: number; notes: { text: string; why?: string; at: Date }[];
+  prefs: any; insights: Insights | null; resetKey: number; notes: { text: string; why?: string; at: Date }[];
+  lang: Lang; setLang: (l: Lang) => void; narration: Narration; setNarration: (n: Narration) => void;
   refresh: () => Promise<void>; setToast: (t: Toast) => void;
 };
 const Ctx = createContext<Store | null>(null);
@@ -19,6 +22,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [toast, setToast] = useState<Toast>(null);
   const [payments, setPayments] = useState<any[]>([]);
   const [prefs, setPrefs] = useState<any>(null);
+  const [insights, setInsights] = useState<Insights | null>(null);
+  const [langOverride, setLang] = useState<Lang | null>(null);
+  const [narration, setNarration] = useState<Narration>(null);
   const [resetKey, setResetKey] = useState(0);
   const [notes, setNotes] = useState<{ text: string; why?: string; at: Date }[]>([]);
 
@@ -26,6 +32,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     try {
       const [f, m, u, p] = await Promise.all([api.forecast(), api.merchant(), api.udhaar(), api.prefs().catch(() => null)]);
       setForecast(f); setMerchant(m); setUdhaar(u); setPrefs(p); setError(null);
+      api.insights().then(setInsights).catch(() => {});
     } catch (e: any) {
       setError(`Cannot reach Munimji server. ${e?.message || ''}`);
     } finally {
@@ -50,7 +57,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       setNotes((n) => [{ text: e.payload.text, why: e.payload.why, at: new Date() }, ...n].slice(0, 10));
       setToast({ title: 'Munimji · private message', body: e.payload.text, tone: 'info' });
     } else if (e.type === 'demo_reset') {
-      setPayments([]); setNotes([]); setResetKey((k) => k + 1); refresh();
+      setPayments([]); setNotes([]); setLang(null); setNarration(null); setResetKey((k) => k + 1); refresh();
     } else if (['forecast_updated', 'links_sent', 'activated', 'prefs_updated'].includes(e.type)) {
       refresh();
     }
@@ -63,8 +70,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, [toast]);
 
   const activated = !!merchant?.profile?.activated;
+  const pl = merchant?.profile?.lang;
+  const lang: Lang = langOverride ?? (pl === 'mr' || pl === 'en' ? pl : 'hi');
+  // Saved on the server too, so Munimji's voice and the Soundbox use the same language.
+  const chooseLang = (l: Lang) => { setLang(l); api.setLang(l).catch(() => {}); };
   return (
-    <Ctx.Provider value={{ forecast, merchant, udhaar, activated, loading, error, toast, payments, prefs, resetKey, notes, refresh, setToast }}>
+    <Ctx.Provider value={{ forecast, merchant, udhaar, activated, loading, error, toast, payments, prefs, insights, resetKey, lang, setLang: chooseLang, narration, setNarration, notes, refresh, setToast }}>
       {children}
     </Ctx.Provider>
   );

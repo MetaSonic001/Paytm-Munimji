@@ -27,7 +27,8 @@ def main():
     c.post("/api/demo/reset")
     h = c.get("/api/health").json(); step("health", h["ok"], json.dumps(h))
     f0 = c.get("/api/forecast").json()
-    step("forecast before activation", "days" in f0, f"model={f0['model'][:30]} coverage={f0['coverage']['score']} ms={f0['compute_ms']}")
+    step("forecast locked before activation (no bank numbers without consent)", f0.get("locked") and f0["bank_balance"] is None and not f0["days"],
+         f"coverage={f0['coverage']['score']}")
     on = c.post("/api/onboard", json={"lang": "hi", "consent_aa": True}).json()
     step("onboard + AA consent raises coverage", on["coverage_after"]["score"] > on["coverage_before"],
          f"{on['coverage_before']} -> {on['coverage_after']['score']}")

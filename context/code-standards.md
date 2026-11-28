@@ -18,6 +18,8 @@
 - Strict TypeScript. API base URL is auto-derived (mobile: Expo's host; web: the page's own host, port 8000; backend pay links: detected LAN IP). `EXPO_PUBLIC_API_URL` / `NEXT_PUBLIC_API_URL` / `WEB_BASE_URL` only override it.
 - Shared API types duplicated minimally in `mobile/src/api.ts` and `web/lib/api.ts`.
 
+- Mobile user-facing text goes through `mobile/src/lib/i18n.ts` (`tr` / `useT`), with Hindi, Marathi and English for every key. Hindi/Marathi headings show the English underneath in small type. Prefer plain words ("लगभग पक्का") over finance terms ("85% chance").
+
 ## Styling
 
 - Use the tokens in `ui-context.md` only (`mobile/src/theme.ts`, `web/app/globals.css`).

@@ -57,6 +57,25 @@ def suggestions(f, cov, open_u, upcoming, wd_avg, best, sal_lift, mix) -> list[d
               f"{n} ग्राहकों पर उधार बाकी है। {nl} का {a} {d} दिन से बाकी है। मुनीमजी सबको पेटीएम लिंक भेज सकता है।",
               f"{n} ग्राहकांकडे उधार बाकी आहे. {nl} यांचे {a} {d} दिवसांपासून बाकी आहे. मुनीमजी सर्वांना पेटीएम लिंक पाठवू शकतो."),
             "/munimji"))
+    if sf:
+        # Will udhaar + splitting a flexible bill be enough? If not, say early that a small loan may be needed.
+        gday = sf["date"]
+        ud_exp = 0.6 * sum(e["amount"] for e in open_u)
+        flex = [p for p in upcoming if p.get("flexible") and p["due_date"] <= gday]
+        split = 0.5 * max((p["amount"] for p in flex), default=0)
+        need = sf["gap_p80"] - ud_exp - split
+        if need > 1000:
+            n, g = inr(round(need, -3)), inr(sf["gap_p80"])
+            out.append(_tip("loan", "warn", "card",
+                T(f"A short loan may be needed by {dl(gday, 'en')}", f"{dl(gday, 'hi')} तक छोटा लोन लग सकता है",
+                  f"{dl(gday, 'mr')} पर्यंत छोटे कर्जाची गरज पडू शकते"),
+                T(f"In a bad week the gap is {g}. Udhaar and splitting bills cover part of it; about {n} more may be needed. "
+                  "Munimji shows a loan only if repayments stay affordable.",
+                  f"बुरे हफ़्ते में कमी {g} तक जा सकती है। उधार और बिल बाँटने से कुछ हिस्सा पूरा होगा; लगभग {n} और लग सकते हैं। "
+                  "मुनीमजी लोन तभी दिखाएगा जब किस्त आराम से भरी जा सके।",
+                  f"वाईट आठवड्यात कमी {g} पर्यंत जाऊ शकते. उधार आणि बिल विभागल्याने काही भाग भरेल; सुमारे {n} अजून लागू शकतात. "
+                  "हप्ता परवडणारा असेल तरच मुनीमजी कर्ज दाखवेल."),
+                "/munimji"))
     big = max(upcoming, key=lambda p: p["amount"]) if upcoming else None
     if big:
         a, py, n, tot = inr(big["amount"]), big["payee"], len(upcoming), inr(sum(p["amount"] for p in upcoming))

@@ -52,6 +52,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       refresh();
     } else if (e.type === 'soundbox' && e.payload?.kind === 'payment' && !e.payload?.customer?.includes('udhaar')) {
       // walk-in test payment
+    } else if (e.type === 'txn') {
+      // live money (QR payment, cash, expense...): refresh once even if several arrive together
+      clearTimeout((refresh as any)._t); (refresh as any)._t = setTimeout(refresh, 500);
+    } else if (e.type === 'alert') {
+      setNotes((n) => [{ text: e.payload.text, why: 'alert', at: new Date() }, ...n].slice(0, 10));
+      setToast({ title: 'Munimji · alert', body: e.payload.text, tone: 'warn' });
+      refresh();
     } else if (e.type === 'munimji_note') {
       // Something the Soundbox kept private (customers may be around): it arrives on the phone instead.
       setNotes((n) => [{ text: e.payload.text, why: e.payload.why, at: new Date() }, ...n].slice(0, 10));

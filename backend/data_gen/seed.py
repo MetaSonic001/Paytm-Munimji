@@ -49,7 +49,9 @@ def products():
 def reset_demo():
     """Rahul's state as of Sat 28 Nov 2026, 9 am: before activating Munimji."""
     mid = config.DEMO_MERCHANT
-    for t in ("payables", "udhaar", "cash_ledger", "payment_links", "actions", "events", "documents", "cases"):
+    db.ex("CREATE TABLE IF NOT EXISTS live_txns(id serial PRIMARY KEY, merchant_id text, ts timestamptz DEFAULT now(), "
+          "direction text, amount real, channel text, kind text, payer text, app text, note text, ref text)")
+    for t in ("payables", "udhaar", "cash_ledger", "payment_links", "actions", "events", "documents", "cases", "live_txns"):
         db.ex(f"DELETE FROM {t}")
     db.ex("DELETE FROM loans WHERE loan_id NOT LIKE 'L_M1%%'")   # keep the portfolio loan book (data_gen.enrich)
     db.ex("DELETE FROM state")

@@ -59,9 +59,11 @@ def build_plan(mid: str = config.DEMO_MERCHANT) -> dict:
         amt = max(5000, _round_up(remaining))
         from .. import tools
         offers = tools.get_credit_offers(mid, amt)["offers"]
-        o = next((o for o in offers if o["product_id"] == "P_SHORT7"), offers[0] if offers else None)
+        # the shortest product that fits the amount AND passes the affordability checks (R3, R4, R6)
+        ok = sorted([x for x in offers if x["policy"]["allowed"]], key=lambda x: x["kfs"]["tenor_days"])
+        o = ok[0] if ok else (offers[0] if offers else None)
         if o and o["policy"]["allowed"]:
-            options.append({"kind": "credit", "title": f"Chhota Credit {inr(amt)} for 7 days",
+            options.append({"kind": "credit", "title": f"{o['product'].split(':')[0]} {inr(amt)} for {o['kfs']['tenor_days']} days",
                             "subtitle": f"{o['lender']} · APR {o['kfs']['apr_pct']}% · repay {inr(o['kfs']['daily_repayment'])}/day "
                                         f"· total {inr(o['kfs']['total_repayable'])} · 1-day cooling-off",
                             "amount": amt, "credit": True, "detail": {"product_id": o["product_id"], "offer": o}})

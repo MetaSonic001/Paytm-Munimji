@@ -74,6 +74,23 @@ Update this file after every meaningful implementation change.
 - Researched Paytm's current offer: AI Soundbox (Oct 2025, 11 languages, answers about Paytm payments/business), Business Khata (udhaar + reminders + payment links), partner loans, Paytm Intelligence (enterprise AI, Oct 2026). Comparison table in `project-overview.md`; pitch line and tough questions updated in `DEMO_SCRIPT.md`.
 - Tests: insights test with 8 new pre-activation checks, privacy, demo_flow, smoke (forecast-locked step), evals 39/39: ALL PASS. `tsc` clean (mobile, web).
 
+## Completed (live demo day, 28 Nov)
+
+- Live ledger (`backend/app/live.py`, table `live_txns`): `record()` is the one path for live money: ledger + balance -> forecast recomputed -> Soundbox (Paytm QR payments only, amount only) -> phone (`txn`, private `munimji_note`, `alert` when a gap appears) -> console. Reset seeds this morning's sales (8:00–10:30, ~14% of an expected day) and a shop clock starting 10:30.
+- Forecast: `live_adjust` (only the rest of today is still expected; live alerts such as IMD rain scale expected sales; known order payments from `expected_inflows`), shortfall headline = worst day of the first short stretch (a small earlier dip no longer hides Thursday). Planner picks the shortest loan product that fits the amount and passes R3/R4/R6 (e.g. Festival Stock-up Loan for a wedding order).
+- APIs: `/api/live/today`, `/api/live/shop`, `/api/live/qr-pay`, `/api/udhaar/remind` (send links any day after the merchant confirms), `/api/scenario/*` (rush, other_qr, cash_sale, expense, udhaar_given, bill, bulk_order, rain, pay_udhaar). `/api/soundbox/test` now records a real walk-in sale.
+- Web: `/q` customer checkout (amount → UPI app → success; no PIN, sandbox), `/demo` presenter control (4 acts with what to say, live money/gap/today feed, customer QR), Soundbox standee shows the shop's Scan & Pay QR + real TXN TODAY count.
+- Mobile: Home **Aaj abhi tak · LIVE** card (today's sales and last payments), Hisaab live **Aaj** bar, Udhaar **Send Paytm links now** (confirm dialog), forecast day shows order payments and alerts, loan tip in Salah when non-loan steps won't cover the bad case.
+- New numbers: money now ₹16,170 after activation (includes this morning's sales), gap ₹11,408 Thu (86%), udhaar what-if → ₹6,308, Ramesh pays → ₹9,008.
+- Tests: `live_test.py` 16 checks ALL PASS; insights, privacy, demo_flow, smoke ALL PASS; evals 39/39; mobile + web `tsc` clean.
+
+## Completed (docs refresh, 29 Nov)
+
+- README rewritten: 30-second pitch, problem with sourced stats, motivation, what we offer (merchant, customers, console, MCP), Paytm today vs Munimji vs others, why Paytm benefits, demo flow + live shop day, results, architecture and data flow, run/tests, FAQ, glossary of finance/lending/AI terms (WCM, DSO/DPO, CCC, FOIR, DLG, KFS, AA, MCP, quantiles, MAPE…).
+- MUNIMJI_PLAN.md rewritten from the old build plan into the product and pitch document (30 s / 2 min / technical pitch, comparisons, business case, AI choices, guardrails, FAQ, numbers, sources); old team build plan and Sunita persona removed.
+- MUNIMJI_PLAN.md §9b explains how each technique works with Rahul's numbers (WCM levers, quantiles, Chronos-2 + covariates, Monte Carlo 2,000 paths → 86%, MAPE/backtest, LightGBM + SHAP, two-reader OCR, grounding/R8, LangGraph interrupt + approval token, FOIR check, MCP, RAG, AA); written from the code in services/forecast.py, diagnosis.py, policy.py.
+- DEMO_SCRIPT.md: technical one-liner, pitch lines, more tough questions; probability 86%. mobile/ and web/ READMEs replaced with real ones.
+
 ## Next Up
 
 - Test on a real phone via Expo Go (LAN).

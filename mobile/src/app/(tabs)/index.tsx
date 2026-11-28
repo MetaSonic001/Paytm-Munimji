@@ -12,6 +12,7 @@ import { Delta, Sparkline } from '../../ui/charts';
 import { Btn, Card, CoverageMeter, H, PaytmWordmark, Pill, Row, Sub } from '../../ui/kit';
 import { HeadL, LangSwitch, SuniyeButton, useT } from '../../ui/Suniye';
 import { SuggestionCard } from '../../ui/Suggestion';
+import { LiveTodayCard } from '../../ui/LiveToday';
 
 function Action({ icon, label, sub, onPress, busy, locked }: { icon: any; label: string; sub?: string; onPress: () => void; busy?: boolean; locked?: boolean }) {
   return (
@@ -161,6 +162,8 @@ export default function Home() {
             <Sub style={{ marginTop: 4 }}>{t('safe_sub')}</Sub>
           </Card>
         )}
+
+        {insights?.today ? <LiveTodayCard d={insights.today} active={activated} /> : null}
 
         <Card style={{ paddingVertical: 14 }}>
           <Row>

@@ -129,12 +129,35 @@ def _sample(qrow: np.ndarray, u: np.ndarray) -> np.ndarray:
     return np.interp(u, xs, ys)
 
 
+def live_adjust(mid: str, qdf: pd.DataFrame) -> pd.DataFrame:
+    """Apply what happened / is known today on top of the model's quantiles.
+
+    - day_elapsed: share of today's expected sales already received (the live ledger holds those, already in the balance),
+      so only the rest of today is still expected.
+    - sales_shock: live alerts that move expected sales (e.g. an IMD heavy-rain alert) {iso_date: {factor, label, rain_mm}}.
+    """
+    q = qdf.copy()
+    cols = ["q10", "q20", "q50", "q80", "q90"]
+    f = float(db.kv_get(f"day_elapsed:{mid}", 0) or 0)
+    if f:
+        q.loc[0, cols] = q.loc[0, cols] * max(0.0, 1.0 - f)
+    shocks = db.kv_get(f"sales_shock:{mid}", {}) or {}
+    for i, d in enumerate(q["date"]):
+        sh = shocks.get(d.isoformat())
+        if sh:
+            q.loc[i, cols] = q.loc[i, cols] * float(sh.get("factor", 1.0))
+    return q
+
+
 def cash_forecast(mid: str = config.DEMO_MERCHANT, extra_inflows: dict[date, float] | None = None,
                   n_paths: int = 2000, seed: int = 7) -> dict:
     t0 = time.time()
     qdf, model = inflow_quantiles(mid)
+    qdf = live_adjust(mid, qdf)
     cov = coverage(mid)
     st = db.q1("SELECT * FROM state WHERE merchant_id=%s", (mid,)) or {}
+    shocks = db.kv_get(f"sales_shock:{mid}", {}) or {}
+    known_in = db.kv_get(f"expected_inflows:{mid}", []) or []   # e.g. a confirmed bulk order paying on delivery
     opening = float(st.get("bank_balance") or 0) + float(st.get("cash_in_hand") or 0)
     sched = outflow_schedule(mid, config.DEMO_TODAY)
     widen = 1.0 + 0.8 * (1.0 - cov["score"]) + (0.5 if cov.get("bank_stale_hours") else 0.0)  # less/stale data -> wider band
@@ -152,7 +175,7 @@ def cash_forecast(mid: str = config.DEMO_MERCHANT, extra_inflows: dict[date, flo
         inflow[:, i] = np.maximum(_sample(qrow, u[:, i]), 0)
     extra = np.zeros(HORIZON)
     for i, d in enumerate(qdf["date"]):
-        extra[i] = (extra_inflows or {}).get(d, 0.0)
+        extra[i] = (extra_inflows or {}).get(d, 0.0) + sum(float(k["amount"]) for k in known_in if k["date"] == d.isoformat())
     out = np.array([sum(x["amount"] for x in sched[d]) for d in qdf["date"]])
     bal = opening + np.cumsum(inflow + extra - out, axis=1)
     p_short = (bal < 0).mean(axis=0)
@@ -165,12 +188,22 @@ def cash_forecast(mid: str = config.DEMO_MERCHANT, extra_inflows: dict[date, flo
             "outflow": round(float(out[i])), "outflow_items": [{**x, "amount": round(x["amount"])} for x in sched[d]],
             "balance_p10": round(float(np.percentile(bal[:, i], 10))), "balance_p50": round(float(np.percentile(bal[:, i], 50))),
             "balance_p90": round(float(np.percentile(bal[:, i], 90))), "p_short": round(float(p_short[i]), 3),
-            "festival": f["festival_name"], "rain_mm": f["rain_mm"], "salary_week": bool(f["salary_week"]),
+            "festival": f["festival_name"], "salary_week": bool(f["salary_week"]),
+            "rain_mm": float((shocks.get(d.isoformat()) or {}).get("rain_mm", f["rain_mm"])),
+            "alert": (shocks.get(d.isoformat()) or {}).get("label"),
+            "inflow_items": [{"label": k["label"], "amount": round(float(k["amount"]))} for k in known_in if k["date"] == d.isoformat()],
         })
     first = next((dd for dd in days if dd["p_short"] >= 0.6), None)
     shortfall = None
     if first:
-        idx = days.index(first)
+        # Report the WORST day of this short stretch (not just its first day): a rain alert that makes Wednesday a little
+        # short must not hide that Thursday is far worse.
+        idx = j = days.index(first)
+        while j + 1 < len(days) and days[j + 1]["p_short"] >= 0.5:
+            j += 1
+            if days[j]["balance_p50"] < days[idx]["balance_p50"]:
+                idx = j
+        first = days[idx]
         p20_bal = float(np.percentile(bal[:, idx], 20))
         shortfall = {"date": first["date"], "weekday": first["weekday"], "probability": first["p_short"],
                      "gap_p50": max(0, -first["balance_p50"]), "gap_p80": max(0, round(-p20_bal)),

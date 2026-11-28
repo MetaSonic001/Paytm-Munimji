@@ -31,6 +31,14 @@ def _visible(r: dict, cov: dict) -> dict:
     return v
 
 
+def _today_live():
+    from .live import today
+    try:
+        return today()
+    except Exception:
+        return None
+
+
 def _pct(a: float, b: float) -> float | None:
     return round((a - b) / b * 100, 1) if b else None
 
@@ -88,5 +96,6 @@ def insights():
         "mix_30d": mix,
         "upcoming": upcoming, "upcoming_total": round(sum(p["amount"] for p in upcoming)),
         "daily_edi": edi, "edi_lender": loans[0]["lender"].split(" (")[0] if loans else None,
+        "today": _today_live(),
         "suggestions": suggestions(f, cov, open_u, upcoming, wd_avg, best, sal_lift, mix) if active else [],
     }

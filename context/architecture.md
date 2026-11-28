@@ -21,6 +21,7 @@
 - `backend/app/` — FastAPI app, routes, websocket hub
 - `backend/app/mcp_server.py` — the MCP server (single source of tools)
 - `backend/app/services/` — forecast, diagnosis, policy, planner, ocr, voice, rag, llm
+- `backend/app/live.py` — live shop day: ledger (`live_txns`), customer QR payments, udhaar reminders, presenter scenarios
 - `backend/app/insights.py` (`GET /api/insights`), `tips.py` (trilingual suggestions), `explain.py` (`GET /api/explain`: a screen read aloud) — merchant-facing insights, all deterministic
 - `backend/data_gen/` — synthetic data + documents generator, DB seeding
 - `data/` — research facts, calendar, weather, docs (khata/bills), RAG corpus, generated CSVs

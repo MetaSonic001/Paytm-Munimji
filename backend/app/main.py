@@ -85,6 +85,8 @@ from .insights import router as insights_router  # noqa: E402
 app.include_router(insights_router)
 from .explain import router as explain_router  # noqa: E402
 app.include_router(explain_router)
+from .live import router as live_router  # noqa: E402
+app.include_router(live_router)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 app.mount("/static", StaticFiles(directory=str(config.STATIC)), name="static")
 
@@ -614,10 +616,9 @@ async def _announce(r: dict):
 
 @app.post("/api/soundbox/test")
 async def soundbox_test(amount: int = 100):
-    ann = f"पेटीएम पर {inr(amount)} प्राप्त हुए।"
-    u = await voice.tts_async(ann, "hi", voice.SOUNDBOX_VOICE)
-    events.emit("soundbox", {"kind": "payment", "amount": amount, "customer": "Walk-in customer", "text": ann, "audio": [u]}, M)
-    return {"ok": True}
+    """A walk-in customer pays on the Paytm QR: recorded in today's ledger like any real payment."""
+    from .live import record
+    return await run_in_threadpool(record, amount, "paytm", "sale", "in", "Customer", "Google Pay")
 
 
 # ---------------- console (Paytm / lender) ----------------
@@ -726,8 +727,10 @@ def demo_stale(hours: int = 50):
 @app.post("/api/demo/reset")
 def reset():
     from data_gen.seed import reset_demo
+    from .live import seed_morning
     reset_demo()
     forecast._cache.clear()
+    seed_morning()          # sales already received this morning (8:00-10:30), a realistic live ledger
     events.emit("demo_reset", {})
     return {"ok": True}
 

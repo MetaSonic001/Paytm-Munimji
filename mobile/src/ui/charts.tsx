@@ -3,7 +3,7 @@
  * thin marks, 4px rounded data ends on the baseline, 2px gaps between stacked segments, recessive grid,
  * one y-axis, values in text ink (never series colour), tap a mark to read its value.
  */
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { LayoutChangeEvent, Platform, Pressable, Text, View } from 'react-native';
 import Svg, { Defs, G, Line, LinearGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
 import { dayL, Key, weekdayName } from '../lib/i18n';
@@ -12,7 +12,7 @@ import { useT } from './Suniye';
 
 export const FONT = Platform.select({ web: 'system-ui, -apple-system, Segoe UI, sans-serif', default: undefined });
 export type Channel = keyof typeof SERIES;
-export type SalesDay = { date: string; paytm: number; other: number | null; cash: number | null; total: number };
+export type SalesDay = { date: string; paytm: number; other: number | null; cash: number | null; total: number; partial?: boolean };
 
 export function niceTicks(min: number, max: number, n = 3) {
   const span = max - min || 1, raw = span / n, mag = Math.pow(10, Math.floor(Math.log10(raw)));
@@ -51,6 +51,7 @@ export function LegendRow({ items }: { items: { color: string; label: string; mu
 export function SalesColumns({ data, height = 170 }: { data: SalesDay[]; height?: number }) {
   const [w, onLayout] = useWidth();
   const [sel, setSel] = useState<number | null>(null);
+  useEffect(() => { setSel(null); }, [data.length]);   // new period -> start from the latest day again
   const { t: tt, lang } = useT();
   if (!data.length) return null;
   const chans: Channel[] = (['paytm', 'other', 'cash'] as Channel[]).filter((c) => data.some((d) => d[c] !== null));
@@ -59,7 +60,8 @@ export function SalesColumns({ data, height = 170 }: { data: SalesDay[]; height?
   const hi = t[t.length - 1];
   const iw = w - padL - padR, slot = iw / data.length, bw = Math.max(2, Math.min(18, slot * 0.68));
   const y = (v: number) => padT + (1 - v / hi) * (height - padT - padB);
-  const focus = sel ?? data.length - 1;
+  // A bar tapped in the 90-day view may not exist after switching to 7/30 days: fall back to the latest day.
+  const focus = sel !== null && sel < data.length ? sel : data.length - 1;
   const fd = data[focus];
   const every = Math.ceil(data.length / 5);
 
@@ -67,7 +69,7 @@ export function SalesColumns({ data, height = 170 }: { data: SalesDay[]; height?
     <View onLayout={onLayout}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 6 }}>
         <View>
-          <Text style={{ fontSize: 12, color: C.muted }}>{dayL(fd.date, lang)}{sel === null ? ` · ${tt('latest')}` : ''}</Text>
+          <Text style={{ fontSize: 12, color: C.muted }}>{fd.partial ? `${tt('live_today')} · ${tt('live')}` : dayL(fd.date, lang)}{sel === null && !fd.partial ? ` · ${tt('latest')}` : ''}</Text>
           <Text style={{ fontSize: 20, fontWeight: '900', color: C.text }}>{inr(fd.total)}</Text>
         </View>
         <View style={{ alignItems: 'flex-end' }}>
@@ -91,7 +93,7 @@ export function SalesColumns({ data, height = 170 }: { data: SalesDay[]; height?
           let base = d.total, top = chans.filter((c) => (d[c] || 0) > 0).slice(-1)[0];
           const dim = sel !== null && i !== focus;
           return (
-            <G key={d.date} opacity={dim ? 0.35 : 1}>
+            <G key={d.date} opacity={dim ? 0.35 : d.partial ? 0.55 : 1}>
               {chans.slice().reverse().map((c) => {
                 const v = d[c] || 0;
                 if (v <= 0) return null;
@@ -107,7 +109,7 @@ export function SalesColumns({ data, height = 170 }: { data: SalesDay[]; height?
         })}
         {data.map((d, i) => (i % every === (data.length - 1) % every ? (
           <SvgText key={'x' + d.date} x={i === data.length - 1 ? w - padR : padL + i * slot + slot / 2} y={height - 5} fontSize={10} fill={i === focus ? C.text : C.muted}
-            textAnchor={i === data.length - 1 ? 'end' : 'middle'} fontFamily={FONT}>{dayL(d.date, lang, false)}</SvgText>
+            textAnchor={i === data.length - 1 ? 'end' : 'middle'} fontFamily={FONT}>{d.partial ? tt('aaj') : dayL(d.date, lang, false)}</SvgText>
         ) : null))}
       </Svg>
       <View style={{ position: 'absolute', left: padL, right: padR, bottom: 0, height, flexDirection: 'row' }}>

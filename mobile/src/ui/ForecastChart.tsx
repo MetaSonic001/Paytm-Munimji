@@ -123,7 +123,9 @@ export function ForecastChart({ days, shortDate }: { days: Day[]; shortDate?: st
         </View>
         <View style={{ padding: 12, gap: 8 }}>
           <Row2 icon="arrow-down-circle" color={C.success} label={`${t('exp_sales')}${fd.salary_week ? ` · ${t('salary_week')}` : ''}${fd.festival ? ` · ${fd.festival}` : ''}`} value={`+${inr(fd.inflow_p50)}`} />
-          {fd.extra_inflow ? <Row2 icon="people" color={C.success} label={t('udhaar_back')} value={`+${inr(fd.extra_inflow)}`} /> : null}
+          {(fd.inflow_items ?? []).map((x, k) => <Row2 key={'in' + k} icon="arrow-down-circle" color={C.success} label={x.label} value={`+${inr(x.amount)}`} strong />)}
+          {fd.extra_inflow && !(fd.inflow_items ?? []).length ? <Row2 icon="people" color={C.success} label={t('udhaar_back')} value={`+${inr(fd.extra_inflow)}`} /> : null}
+          {fd.alert ? <Row2 icon="warning" color={C.danger} label={fd.alert} value="" strong /> : null}
           {fd.outflow_items.map((o, k) => (
             <Row2 key={k} icon={ROUTINE.has(o.kind) ? 'remove-circle-outline' : 'arrow-up-circle'} color={ROUTINE.has(o.kind) ? C.muted : C.danger}
               label={labelL(o.label, lang)} value={`−${inr(o.amount)}`} strong={!ROUTINE.has(o.kind)} />

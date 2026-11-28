@@ -9,6 +9,7 @@ export type Day = {
   date: string; weekday: string; inflow_p10: number; inflow_p50: number; inflow_p90: number; outflow: number;
   outflow_items: { label: string; kind: string; amount: number }[]; balance_p10: number; balance_p50: number;
   balance_p90: number; p_short: number; festival: string; salary_week: boolean; extra_inflow: number; rain_mm: number;
+  alert?: string | null; inflow_items?: { label: string; amount: number }[];
 };
 export type Driver = { label: string; amount: number; type: 'outflow' | 'inflow_dip' | 'opening' | 'inflow' };
 export type Shortfall = {
@@ -36,6 +37,10 @@ export type Suggestion = {
   title_l?: Record<string, string>; body_l?: Record<string, string>;
   cta: { label: string; route: string };
 };
+export type LiveTxn = { id: number; time: string; direction: 'in' | 'out'; amount: number; channel: string; kind: string;
+  payer: string | null; app: string | null; note: string | null; ref: string };
+export type LiveToday = { date: string; sales: number; count: number; by_channel: { paytm: number; other: number | null; cash: number | null };
+  expected_today: number; collected_udhaar: number; spent: number; txns: LiveTxn[]; visible_channels: string[] };
 export type Insights = {
   as_of: string; series: { date: string; paytm: number; other: number | null; cash: number | null; total: number; paytm_txns: number }[];
   kpis: { week: number; prev_week: number; week_change_pct: number | null; avg_day: number; paytm_txns_week: number; best_weekday: string;
@@ -43,6 +48,7 @@ export type Insights = {
   weekday_avg: { day: string; avg: number }[]; mix_30d: { paytm: number; other: number | null; cash: number | null };
   upcoming: { id: number; payee: string; kind: string; amount: number; due_date: string; flexible: boolean; source: string }[];
   upcoming_total: number; daily_edi: number; edi_lender: string | null; suggestions: Suggestion[];
+  today?: LiveToday | null;
   coverage: { score: number; sources: Record<string, boolean> };
 };
 
@@ -69,6 +75,7 @@ export const api = {
   speakNow: (minutes = 30) => req<any>(`/api/prefs/speak-now?minutes=${minutes}`, { method: 'POST' }),
   briefing: (lang = 'hi') => req<{ text: string; audio_url: string | null; shortfall: Shortfall | null }>(`/api/briefing?lang=${lang}`),
   insights: () => req<Insights>('/api/insights'),
+  remind: () => req<{ sent: any[]; skipped: any[] }>('/api/udhaar/remind', { method: 'POST' }),
   explain: (screen: string, lang: string, extra: Record<string, string | number> = {}) =>
     req<{ text: string; text_en: string; audio_url: string; lang: string }>(`/api/explain?screen=${screen}&lang=${lang}` +
       Object.entries(extra).map(([k, v]) => `&${k}=${encodeURIComponent(String(v))}`).join('')),

@@ -73,7 +73,7 @@ export default function Hisaab() {
               <Tile label={t('avg_bill')} value={inr(txns ? paytm / txns : 0)} />
             </Row>
             <View style={{ height: 1, backgroundColor: C.border, marginVertical: 14 }} />
-            <SalesColumns data={cur} />
+            <SalesColumns data={ins.today ? [...cur, { date: ins.today.date, paytm: ins.today.by_channel.paytm, other: ins.today.by_channel.other, cash: ins.today.by_channel.cash, total: ins.today.sales, partial: true }] : cur} />
             {!activated ? <Sub style={{ marginTop: 8 }}>{t('qr_note')}</Sub> : null}
           </Card>
 

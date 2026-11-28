@@ -1,29 +1,59 @@
-# Munimji: an AI cash-flow manager on the Paytm Soundbox
+# Munimji: an AI CFO on the Paytm Soundbox
 
 > **Paytm sees the payment. Munimji sees the month.**
 > *"Munimji: aapki dukaan ka hisaab, aapki bhasha mein."*
 
-**Paytm Build for India AI Hackathon · Mumbai · Track 3: Autonomous AI Teammates** (also fits Track 1, Merchant Growth AI)
+**Paytm Build for India AI Hackathon · Mumbai · 29 Nov 2026 · Track 3: Autonomous AI Teammates** (also fits Track 1, Merchant Growth AI)
 
-Munimji tells a small shopkeeper, in their own language, that money will run short **before** it happens, and then fixes it with their permission: it collects udhaar (customer credit) via Paytm links, re-times supplier payments, and only as a last resort shows a right-sized loan from Paytm's lending partners. Paytm and its lenders get a console with explainable merchant-health diagnoses and human-approval cases.
+Munimji tells a small shopkeeper, in their own language, that money will run short **before** it happens, then fixes it with their OK:
+1. it collects udhaar (customer credit) through Paytm links;
+2. it re-times supplier payments;
+3. only as a last resort, it offers a right-sized loan from Paytm's lending partners.
 
-*How we got here:* our first idea was an early-warning tool for Paytm's risk team. It could only see Paytm's slice of a shop's money and acted *on* the merchant from the back office. Munimji is the improved version: it works *for* the merchant, sees all of their money with consent, and acts before the risk exists.
+It never talks about the merchant's money in front of customers. Paytm and its lenders get a console with explainable merchant-health diagnoses and cases that need a human decision.
+
+**In finance terms:** Munimji is **agentic working capital management (WCM)** for micro-merchants.
+- It runs a **probabilistic 14-day cash-flow forecast** to find the **liquidity gap**.
+- It closes the gap through **receivables collection** (udhaar), then **payables re-timing** (suppliers), then **cash-flow-based lending** sized to **debt-service capacity**.
+- Each action needs **human-in-the-loop** approval.
+
+The terms are explained in the [glossary](#13-glossary).
+
+| Doc | What's in it |
+|---|---|
+| **This README** | The project, the numbers, what we offer, the architecture, how to run it |
+| [MUNIMJI_PLAN.md](MUNIMJI_PLAN.md) | The full product and pitch: 30-second and 2-minute pitch, motivation, comparisons, business case, AI choices, FAQ, sources |
+| [DEMO_SCRIPT.md](DEMO_SCRIPT.md) | What to click and say on stage, the live-day scenarios, fallbacks, tough questions |
 
 ---
 
-## 1. The problem
+## 1. The pitch in 30 seconds
+> "Rahul runs a kirana in Borivali. Every Paytm Soundbox tells him *₹100 received*. Nothing tells him that next Thursday he'll be **₹11,408 short**, with rent, the dairy and his distributor all due the same week. He finds out when the distributor refuses stock.
+>
+> Small shops don't fail for lack of profit; they fail when cash arrives on the wrong day. That's a working-capital problem, not a profit problem. **Munimji** is a CFO on the Soundbox. With his consent it sees all of his money, not just Paytm's 35%, and warns him days ahead in Hindi. Then it fixes the gap with his OK: collect udhaar through Paytm links first, move a supplier payment, and only then a small, affordable loan.
+>
+> Paytm sees the payment. Munimji sees the month."
+
+---
+
+## 2. The problem
 
 **Rahul Sharma runs Rahul General Stores in Borivali West, Mumbai.**
 - Every day ₹12–19k comes in through his Paytm QR, a PhonePe QR, card and cash.
 - ₹950 goes out automatically as his Paytm loan repayment.
-- Shop rent of ₹18,000 is due on 1 Dec, the dairy's ₹8,990 on 2 Dec, and the distributor's ₹28,214 on 3 Dec.
+- Three bills land in one week:
+  - shop rent of ₹18,000 on 1 Dec;
+  - the dairy's ₹8,990 on 2 Dec;
+  - the distributor's ₹28,214 on 3 Dec.
 - Five regular customers owe him ₹8,500, written in his notebook.
 
-Nobody tells Rahul that **Thursday 3 Dec he will be ~₹11,500 short (85% chance)**. He finds out when the distributor refuses stock or the repayment bounces. Then he borrows from a moneylender or misses an instalment.
+Nobody tells him that **Thursday 3 Dec he'll be ₹11,408 short (86% chance)**. He finds out when the distributor refuses stock or the repayment bounces. Then he borrows from a moneylender at 5–10% a month, or misses an instalment.
 
 Small shops rarely fail for lack of profit. **They fail when cash arrives on the wrong day.** Big companies have a CFO for this; Rahul has a notebook.
 
-### Why Paytm, why now (sources in `data/research/facts.csv`)
+### Why Paytm, why now
+All sources are in `data/research/facts.csv`.
+
 | Fact | Value | Source |
 |---|---|---|
 | Paytm Soundbox / subscription merchants | **1.64 crore** (+27 lakh YoY) | Paytm Q2 FY27 earnings release |
@@ -38,136 +68,299 @@ Small shops rarely fail for lack of profit. **They fail when cash arrives on the
 | Micro-business delinquency (90+ DPD) | **2.2%, +90 bps** | CIBIL–NSIC Jun 2026 |
 | Paytm's UPI share | **~8%** (PhonePe 45%, GPay 32%) | NPCI, Oct 2026 |
 | UPI + Aadhaar share at semi-urban/rural stores | **61%**, the rest is cash/other | PayNearby 2026 |
+| Top-10 districts' share of UPI volume | **25.2% → 17.4%**: growth is in smaller towns | Outlook Business |
 | Account Aggregator | **310M+** linked accounts, 500M+ consents | Sahamati, Sep 2026 |
 | Competitor gap | Razorpay's cash-flow agent is for *online* businesses | Razorpay Agent Studio, Mar 2026 |
 
-**Paytm's blind spot:** with ~8% UPI share and a lot of cash, Paytm sees only part of a merchant's money. In our demo, Paytm alone sees **35%** of Rahul's money; with consent, Munimji sees **100%**.
+**Paytm's blind spot:** Paytm has ~8% UPI share and a lot of its merchants' money is cash, so it sees only part of that money. In our demo, Paytm alone sees **35%** of Rahul's money. With consent and voice, Munimji sees **100%**.
+
+### Why we built it
+Payments in India are solved; working capital isn't. A shopkeeper can take a UPI payment in a second but can't see next week. Today's tools fall into two groups:
+- they look backwards ("you sold ₹9,400 yesterday");
+- or they push credit.
+
+We wanted an assistant that looks forward, fixes problems with the merchant's own money first, and speaks his language out loud, on a device that's already on the counter.
+
+*How we got here:* our first idea, *Relay*, was an early-warning tool for Paytm's risk team. It could only see Paytm's slice of a shop's money, and it acted *on* the merchant from the back office. Munimji is the improved version:
+- it works *for* the merchant;
+- it sees all of their money, with consent;
+- it acts before the risk exists.
 
 ---
 
-## 2. What Munimji does (the demo flow)
-1. **Activate:** language → **where Munimji may talk** (app only, or app + Soundbox with "Munimji time", default before opening and after closing) → consent. Bank via Account Aggregator lifts coverage from 35% to 70%.
-   - **Soundbox privacy:** during shop hours the Soundbox never says amounts or customer names. A udhaar payment is announced like any Paytm payment ("₹2,400 received"); who paid and the cash-gap update go privately to the phone. "Speak now" opens a 30-minute window when the shop is empty.
-2. **Scan the distributor bill** (a real handwritten bill): 8 items, ₹28,214, every line and the total checked; no due date written, so 5-day credit (3 Dec) is assumed and shown for confirmation. **A Thursday shortfall appears: ~₹11,493, 85% chance.**
-3. **Scan the khata** (a real handwritten Devanagari page): two readers (OCRia-nano-1 + Qwen vision) get every amount, see that 2 struck-off rows are paid, and land on ₹8,500 open, matching the balance Rahul wrote. Names are matched to his known customers; unsure ones turn yellow.
-4. **Speak cash:** "Aaj 4200 cash aaya, 1500 doodhwale ko diya". Coverage reaches 100%.
-5. **Forecast + "Kyun?":** 14-day band from Chronos-2; the gap's drivers are computed, not written by AI.
-6. **Plan (non-loan first):** collect udhaar via links, split the distributor payment. *"No loan needed"* (rule R4).
-7. **Approve:** LangGraph resumes from the approval interrupt and executes the tools.
-8. **A judge pays a link** on their own phone (QR on the Soundbox standee). The Soundbox announces *"पेटीएम पर ₹2,400 प्राप्त हुए"* and Munimji updates the gap.
-9. **Merchant Health console (for Paytm risk ops and lending partners):** a book of 1,206 merchants and 408 loans (₹6.5 Cr outstanding). The overview shows sales by channel, exposure at risk and missed repayments; the **worklist** ranks the 401 merchants that need a human by priority and routes each to a team (lender review, cash-flow plan, device service, QR re-engagement, credit offer); two-thirds need no action. Each merchant has a 360 view with SHAP reasons and a responsible-lending check (**"Munimji says no"** to an over-leveraged ₹1 lakh loan). Plus lender reviews, model quality and an audit log of every agent tool call. The book is a calibrated sandbox, badged as such.
+## 3. What we offer
+
+### For the merchant (phone app + Soundbox)
+- **Activation and consent:**
+  - The merchant picks a language (हिंदी, मराठी or English) and where Munimji may speak.
+  - Bank consent goes through Account Aggregator.
+  - A coverage meter shows how much of his money Munimji can see: **35% → 70% → 100%**.
+  - Before activation, the app shows only what Paytm already shows; everything else is locked, and the server refuses it too.
+- **Scan the khata:**
+  - Rahul photographs his handwritten Devanagari udhaar page.
+  - Two readers extract the entries; struck-off rows count as paid.
+  - The total is checked against the balance written on the page, and unsure names turn yellow.
+- **Scan supplier bills:** every line (qty × rate), GST and the total are checked, and overcharges are caught. A missing due date is assumed and shown for confirmation.
+- **Say the cash:** "Aaj 4200 cash aaya, 1500 doodhwale ko diya." Spoken Hindi and Marathi numbers are understood.
+- **14-day forecast:**
+  - It shows a risk calendar with the chance of running short each day, and the worst day of the stretch.
+  - **Kyun?** breaks the gap into named drivers; these are computed, never written by AI.
+- **Plan and approve:**
+  - Options are ranked by ₹ impact: udhaar first, supplier timing second, the shortest affordable loan last.
+  - A what-if line shows the effect ("if ₹5,100 of udhaar comes in, Thursday drops to ₹6,308").
+  - Nothing happens until he says *"Haan, karo."*
+- **Udhaar links any day:** polite Paytm links sent in his name, after a confirm. Never at night, and at most one reminder per customer every 3 days.
+- **Hisaab:**
+  - sales by channel for 7, 30 or 90 days, with a live **Aaj** (today) bar;
+  - his best and slowest weekdays, the salary-week lift, and the change from last week.
+- **Salah (tips):** every suggestion comes with its reason and one action. A loan warning appears only when the non-loan steps won't cover the bad case.
+- **Suniye (listen):** every screen can be read aloud in his language, for merchants who can't or don't want to read.
+- **"Suno Munimji":**
+  - a hands-free wake word on the Soundbox, and tap-to-talk in the app;
+  - common questions are answered in under a second;
+  - what-if questions work too: "agar Arif ne paise de diye to?"
+- **Soundbox privacy:**
+  - During shop hours the Soundbox never says customer names or private money. A udhaar payment sounds like any other payment.
+  - Who paid, and the new gap, go privately to the phone.
+  - "Speak now" opens a 30-minute window when the shop is empty.
+- **Live today card** (*Aaj abhi tak · LIVE*): today's sales and the latest payments, updating as customers pay.
+
+### For his customers
+- A **Scan & Pay** QR on the Soundbox standee.
+- **Udhaar payment links** that open on any phone in any UPI app.
+- Both are sandboxed: no PIN is asked and no money moves.
+
+### For Paytm risk ops and lending partners: the Merchant Health console
+- **A sandbox book:** 1,206 merchants and 408 loans, ₹6.5 Cr outstanding.
+- **Worklist:** 401 merchants that need a human, ranked by priority and routed to a team. Two-thirds of the book needs no action.
+- **Merchant 360:** a view of each merchant, with SHAP reasons and a responsible-lending check ("Munimji says no" to an over-leveraged ₹1 lakh loan).
+- **Lender reviews, model quality,** and an **audit log** of every agent tool call.
+
+### For Paytm's engineers
+- An **MCP server** with 15 tools, each mapping 1:1 to an existing Paytm or partner API.
 
 ---
 
-## 3. Measured results (synthetic, calibrated data, labelled as such everywhere)
+## 4. Paytm today vs Munimji
+
+| | Paytm today | Munimji adds |
+|---|---|---|
+| **Soundbox** | Payment announcements. The AI Soundbox (Oct 2025) answers questions about Paytm payments in 11 languages. Newer models show a live transaction count. | Looks **forward** 14 days, plans and acts with approval, and knows when it may speak in front of customers |
+| **Money it sees** | Paytm QR, which any UPI app can pay (~35% of Rahul's money) | With AA, voice and scans: other UPI QRs, card, bank, cash, paper khata and supplier bills (70–100%) |
+| **Udhaar** | Business Khata: manual entries, reminders, payment links | Reads the handwritten page, ranks who to ask by the cash gap, sends links only after "Haan, karo" |
+| **Loans** | Partner loans offered in the app | Loans **last**. It picks the shortest product that fits, refuses unaffordable credit, and gives lenders early warning. |
+| **Language** | App mostly English | Whole app in Hindi, Marathi or English; every screen can be read aloud |
+
+**Compared with others:**
+- **Razorpay's forecaster** serves *online* businesses on dashboards.
+- **Digital khata apps** record the past.
+- **Credit assistants** start from the loan.
+
+Munimji starts from the cash gap, often ends with *no* loan, and works by voice on hardware that is already on 1.64 crore counters.
+
+## 5. Why Paytm benefits
+1. **Fewer defaults on loans Paytm guarantees.** A warning a week before a repayment bounces is cheaper than collecting after it. Illustrative: every 0.5 pp of defaults prevented on a ~₹6,700 cr/yr merchant-loan floor is about **₹33 cr/yr**.
+2. **More and better loans.** Right-sized, well-timed offers go to merchants who can repay; repeat borrowers are already >50% of merchant loans.
+3. **Better underwriting data, by consent.** Decisions use 70–100% of a merchant's cash flow, not one QR code.
+4. **New volume on Paytm rails.** Udhaar collected through Paytm links is new GMV. Illustrative: 1 lakh merchants × ₹10,000 a month ≈ **₹1,200 cr/yr**.
+5. **Retention.** The Soundbox becomes a daily habit, not just a speaker. A Pro tier is worth testing.
+6. **It delivers Paytm's own "CFO for every merchant" promise**, on Paytm's rails, with open-weight models.
+7. **Easy to adopt.** Replace the mock tools with real API calls; the agents, policy and UI stay the same.
+
+---
+
+## 6. The demo flow
+1. **Before activation:** the app shows only Paytm QR sales (₹790 this morning).
+2. **Activate:** the merchant picks a language, then where Munimji may talk:
+   - app only, or app + Soundbox;
+   - Soundbox talk only in "Munimji time" (default: before opening and after closing).
+
+   Then he gives bank consent through Account Aggregator: coverage goes from 35% to 70%, and his money now is ₹16,170.
+3. **Scan the distributor bill** (a real handwritten bill):
+   - 8 items, ₹28,214; every line and the total are checked.
+   - No due date is written, so 5-day credit (3 Dec) is assumed and shown for confirmation.
+   - **Shortfall: ₹11,408 on Thursday, 86% chance.**
+4. **Scan the khata** (a real handwritten Devanagari page):
+   - two readers (OCRia-nano-1 + Qwen vision) find 5 open entries, ₹8,500, matching the balance Rahul wrote;
+   - the 2 struck-off rows are read as paid.
+5. **Speak cash:** "Aaj 4200 cash aaya, 1500 doodhwale ko diya". Coverage reaches 100%.
+6. **Forecast + "Kyun?":** a 14-day band from Chronos-2, with computed drivers.
+7. **Plan:**
+   - collect udhaar: ₹5,100 expected, gap → ₹6,308;
+   - split the distributor payment: ₹14,000 to Saturday;
+   - Chhota Credit ₹5,000 for 7 days, only as a bad-case cushion.
+
+   Tick udhaar → **Haan, karo**. LangGraph resumes from the approval interrupt and runs the tools.
+8. **A judge pays a link** on their own phone. The Soundbox announces *"पेटीएम पर ₹2,400 प्राप्त हुए"*. Rahul's phone privately shows that Ramesh paid and the gap is down from ₹11,408 to ₹9,008.
+9. **Console:**
+   - worklist → merchant 360 with SHAP reasons;
+   - the responsible-lending check says no;
+   - lender review → approve;
+   - audit log.
+
+### The live shop day (not a happy path)
+Reset puts Rahul at **10:30 am, Sat 28 Nov**; ~₹2,170 has already come in since 8.
+
+Every event goes through the same path as a real payment: ledger → balance → forecast → Soundbox → phone → console. Trigger events from `localhost:3000/demo`, or have a judge scan the Scan & Pay QR.
+
+| Event | What happens |
+|---|---|
+| A customer pays the QR (any UPI app) | Soundbox announces the amount; the phone's live card updates; Thursday's gap shrinks by the amount |
+| Morning rush | 8 payments in 20 s |
+| PhonePe payment / cash sale | Visible only after bank consent / a voice log |
+| Fridge repair ₹6,500 | Gap ₹11,408 → ₹17,908; private alert |
+| IMD heavy-rain alert | Next two days' sales −32% / −22%; gap grows about ₹8,000 |
+| Customer pays a udhaar link | Soundbox says the amount only; the name and new gap go privately to the phone |
+| Wedding order ₹72,000 (₹52,000 stock due Friday) | Gap ~₹57,900 → plan adds a **Festival Stock-up Loan ₹50,000 / 45 days** |
+| Send udhaar links on a safe week | 5 links go out; a second send the same day is held (3-day rule) |
+
+---
+
+## 7. Measured results
+All results are on synthetic, calibrated data, labelled as such everywhere.
+
 | What | Result |
 |---|---|
-| 14-day forecast error, 9 backtests | **Chronos-2 + covariates 18.9% MAPE** vs 28.0% without covariates vs 38.1% seasonal-naive; ~0.4 s/forecast on CPU |
-| Diagnosis accuracy, 300 held-out merchants | **LightGBM 91.7%** vs 45.3% for a depth-4 decision tree → LightGBM + SHAP reasons |
-| Khata extraction, 2 real handwritten pages | **Amounts 13/13, paid (struck-off) rows 13/13, both page balances exact** (₹8,500 and ₹6,350; on page 2 a Devanagari १,३०० misread as 9,300 is fixed by checking against the written balance and flagged). Names: page 2 5/6, page 1 2–3/7 (hard handwriting); every wrong name is flagged yellow for the merchant |
-| Local GPU OCR alternative (PaddleOCR-VL-1.6, 1B, `tests/paddle_vl_eval.py`, RTX 3050 4 GB) | **Rejected**: fits (1.9 GB VRAM) but 25–174 s per page, looped and read 0/7 amounts on khata page 1, no struck-off detection, misread the handwritten bill total. Current readers: 2–4 s and exact amounts |
-| Bill extraction, 3 real photos (`tests/ocr_eval.py`) | **All exact**: handwritten Shree Ganesh (8 lines, ₹28,214, no due date → 5-day credit assumed), printed Om Sai GST invoice (4 lines + ₹140 GST = ₹8,990, due date read), handwritten Jai Bhavani (**planted 48 × 14 = 762 overcharge caught**). ~2–4 s per scan |
-| Voice: speech → answer text (Whisper + deterministic brain) | **0.2–0.5 s** for common questions; speech starts ~0.9 s later (streamed Edge TTS). Open questions via the agent: ~2–7 s |
-| Answer evals (39 cases: Hindi, Marathi, Hinglish, English, what-ifs, 6 attacks) | **39/39 pass**: intent 100%, correct numbers 100%, **no invented ₹ 100%**, language 100%, 6/6 attacks blocked, 97% deterministic (p50 11 ms) |
-| Simulated A/B (assumptions shown in console) | Missed repayments **51.9% → 9.7%**; 33% of gaps closed with no new loan |
+| 14-day forecast error, 9 backtests | **Chronos-2 + covariates 18.9% MAPE**, vs 28.0% without covariates and 38.1% seasonal-naive. ~0.4 s per forecast on CPU. |
+| Diagnosis accuracy, 300 held-out merchants | **LightGBM 91.7%**, vs 45.3% for a depth-4 decision tree. Shipped as LightGBM + SHAP reasons. |
+| Khata extraction, 2 real handwritten pages | **Amounts 13/13, paid (struck-off) rows 13/13, both page balances exact** (₹8,500 and ₹6,350).<br>On page 2, a Devanagari १,३०० misread as 9,300 is fixed by checking the written balance, and flagged.<br>Names: 5/6 on page 2, 2–3/7 on page 1 (hard handwriting); every wrong name is flagged yellow for the merchant. |
+| Local GPU OCR alternative (PaddleOCR-VL-1.6, 1B, `tests/paddle_vl_eval.py`, RTX 3050 4 GB) | **Rejected:** it fits (1.9 GB VRAM) but takes 25–174 s per page, read 0/7 amounts on khata page 1, has no struck-off detection, and misread the handwritten bill total. |
+| Bill extraction, 3 real photos (`tests/ocr_eval.py`) | **All exact, ~2–4 s per scan:**<br>• handwritten Shree Ganesh bill: 8 lines, ₹28,214;<br>• printed Om Sai GST invoice: ₹8,990, due date read;<br>• handwritten Jai Bhavani bill: **planted 48 × 14 = 762 overcharge caught**. |
+| Voice latency | **0.2–0.5 s** from speech to answer text; speech starts ~0.9 s later. Open questions: ~2–7 s. |
+| Answer evals (39 cases: Hindi, Marathi, Hinglish, English, what-ifs, 6 attacks) | **39/39 pass:**<br>• intent, numbers and language all 100%;<br>• **no invented ₹: 100%**;<br>• 6/6 attacks blocked;<br>• 97% answered deterministically (p50 11 ms). |
+| Live shop day (`tests/live_test.py`) | **16/16 pass:** QR payment, consent visibility, expense, rain, wedding-loan choice, udhaar links, rush |
+| Simulated A/B (assumptions shown in the console) | Missed repayments **51.9% → 9.7%**; 33% of gaps closed with no new loan |
+
+### What's real, and what's simulated (be honest on stage)
+| Real | Simulated (calibrated) |
+|---|---|
+| The 5 documents (real photos)<br>Mumbai weather (Open-Meteo)<br>2025–26 festival calendar<br>24 cited facts<br>AA/UPI/RBI rules<br>The models<br>The payment → ledger → forecast loop | 1,206 merchants' daily money<br>Rahul's balances, payables and customers<br>Lender products (fictional names)<br>The A/B simulation<br>Sandbox payments |
+
+- **Calibration targets:**
+  - UPI merchant ticket ~₹592, with 86% under ₹500;
+  - UPI+Aadhaar share at small stores: 61%;
+  - micro delinquency: ~2.2%.
+- Assumptions without a public source (for example, udhaar's share of kirana sales) are flagged in `data/calibration/params.csv`.
+- Bank statements follow the ReBIT AA schema.
+- **The backtest proves the pipeline**, not real-world accuracy. Real accuracy needs a pilot on Paytm data.
 
 ---
 
-## 3b. "Suno Munimji": a Jarvis for the shop
+## 8. Voice: "Suno Munimji", a Jarvis for the shop
 - **Wake word:** say *"Suno Munimji"* or *"Hey Munimji"* near the Soundbox (page `/soundbox` → *Enable hands-free*).
-  - The browser detects speech (voice-activity detection), Whisper transcribes the segment, and anything without the wake word is ignored.
-  - On "Munimji" alone it replies *"जी, बोलिए?"* and stays awake for 12 s. "Hey Munimji, kal ki bikri kitni hui?" is answered in one go.
+  - The browser detects speech, Whisper transcribes it, and anything without the wake word is ignored.
+  - "Munimji" alone gets *"जी, बोलिए?"*, and Munimji stays awake for 12 s.
   - The mic pauses while Munimji speaks, so it doesn't hear itself.
-- **The app** uses tap-to-talk: tap once, speak, and Munimji detects the end of your turn (about 1.2 s of quiet), or tap again to stop. No press-and-hold. Same brain; no battery-draining always-on phone mic.
-- **Deterministic brain first** (`backend/app/services/intent.py`), in this order:
-  1. **Guard:** prompt-injection, OTP/PIN requests and "send money by voice" are refused with safe templates.
+- **The app:** tap once and speak. Munimji detects the end of your turn after about 1.2 s of quiet.
+- **Deterministic brain first** (`backend/app/services/intent.py`):
+  1. **Guard:** prompt injection, OTP/PIN requests and "send money by voice" are refused.
   2. **Wake word.**
-  3. **Keyword rules** across Hindi, Marathi, Hinglish and English, in Devanagari or Roman script, with spoken numbers ("chaar hazaar do sau" → 4200).
-  4. **Answer templates filled only from tool data.**
-- **Unclear speech:** the LLM only *normalises* it into English, then the same rules answer. Only truly open questions reach the agent, and R8 still strips any number not returned by a tool.
-- **Intents covered:** shortfall, udhaar (total / per customer), sales, balance, upcoming payments, loan cost or refusal (with KFS numbers), plan options, briefing, cash logging, **CFO advice ("koi salah do")**, **what-if ("agar Arif ne paise de diye to?", "supplier ko Saturday ko dun to?")**, reminders (approval only).
-- **Evals:** `backend/tests/evals.py` scores every answer for intent, number correctness against ground truth, faithfulness (every ₹ must exist in tool data), language and latency. Report in `data/evals/report.md` and in the console's *Impact & evidence* tab.
-- **Production path:** an on-device wake-word model (e.g. openWakeWord) on the Soundbox, so audio leaves the device only after "Munimji".
+  3. **Keyword rules** in Hindi, Marathi, Hinglish and English, in Devanagari or Roman script, including spoken numbers ("chaar hazaar do sau" → 4200).
+  4. **Answer templates**, filled only from tool data.
+- **Unclear speech:** the LLM only normalises it into English, then the same rules answer. Truly open questions go to the agent, and R8 still strips any number a tool didn't return.
+- **Intents covered:**
+  - money: shortfall, udhaar (total or per customer), sales, balance, upcoming payments, cash logging;
+  - loans: cost, or why one is refused;
+  - plans: options, briefing, advice ("koi salah do"), reminders (approval only);
+  - what-ifs: "agar Arif ne paise de diye to?", "supplier ko Saturday ko dun to?".
 
-## 3c. What's real, and what's simulated (be honest on stage)
-| Real | Simulated (calibrated) |
-|---|---|
-| Mumbai weather (Open-Meteo), 2025–26 festival calendar, 24 cited facts, AA/UPI/RBI rules, models (Chronos-2, LightGBM, Whisper, OCR), the payment → ledger → forecast loop | 1,206 merchants' daily money flows; Rahul's balances and payables; lender products (fictional); the A/B impact simulation |
-- Calibration targets: UPI merchant ticket ~₹592 and 86% under ₹500, UPI+Aadhaar share at small stores 61%, micro delinquency ~2.2%. Assumptions without a public source (e.g. udhaar share of kirana sales) are flagged in `data/calibration/params.csv`.
-- **The forecast backtest is on simulated data.** It proves the pipeline and the value of covariates, not real-world accuracy. Real accuracy needs a pilot on Paytm data.
+### Rural, low literacy and low network
+- **Nothing needs to be read:** one spoken alert, one "Haan, karo", and questions asked aloud. Suniye reads any screen.
+- **Their own language** drives the app, the voice and the Soundbox.
+  - Hindi, Marathi, Hinglish and English are answered in under 0.5 s.
+  - Others (tested: Gujarati, Tamil) take ~3–5 s via a translation step.
+- **Bad network:**
+  - payment announcements stay on the device;
+  - forecasts run overnight on Paytm's servers;
+  - the briefing is a few hundred bytes, cached on the device;
+  - stale data is never shown as fresh;
+  - IVR or SMS serves feature phones.
+- **Production Soundbox:** an on-device wake word, so audio leaves the device only after "Munimji".
 
-## 3d. Rural, low literacy and low network
-- **Simple for the merchant.** The merchant never sees the console, MCP or SHAP; those are for Paytm and lenders. Their whole experience is one spoken alert, one "Haan, karo", and asking questions aloud. Nothing needs to be read: the Soundbox speaks, and the app uses large numbers in Hindi.
-- **Their own language.** The merchant picks it at activation.
-  - Whisper is forced to that language (tested: Gujarati and Tamil transcribed in native script, answered in that language, numbers unchanged).
-  - Hindi, Marathi, Hinglish and English are answered by rules in under 0.5 s; other languages take ~3–5 s because of a translation step.
-  - Production path for more languages and dialects: Indic ASR (AI4Bharat IndicConformer, Sarvam).
-- **Bad network** (design, partly built):
-  1. Payment announcements stay exactly as today on the device; Munimji never sits in that path.
-  2. Forecasts run on Paytm's servers overnight. The briefing is a few hundred bytes of text, pushed and cached on the device (built: answers are tiny; audio is cached and streamed).
-  3. If a voice question can't reach the server, the Soundbox plays the last cached briefing with its time ("kal raat ka hisaab").
-  4. Stale data is never presented as fresh (built: the stale-bank guard).
-  5. Feature-phone fallback: missed-call IVR or SMS for "aaj ka hisaab".
-- **Production Soundbox:** an on-device wake-word model (openWakeWord-class, a few MB), so audio leaves the device only after "Munimji", saving data and protecting privacy.
+---
 
-## 4. Architecture
+## 9. Architecture
 
 ```
- Expo app (merchant)      Next.js web: /soundbox  /pay/[id]  /console
-        │                         │ WebSocket events + REST
-        └──────────────┬──────────┘
-                FastAPI (one process, :8000)
-   ┌───────────────────┼─────────────────────────────────────────────┐
-   │ LangGraph loop: money map → forecast → diagnose → plan → policy │
-   │   → interrupt(approval) → execute → verify                      │
-   │ Conversational agent (LangGraph ReAct) ── MCP client ──┐        │
-   │ Voice: Groq Whisper → LLM translate-in (EN) → answer   │        │
-   │        → LLM translate-out → Edge TTS                  │        │
-   │ OCR: OCRia-nano-1 (CPU) + Qwen vision → reconcile      │        │
-   │ Forecast: Chronos-2 + covariates → Monte Carlo         │        │
-   │ Diagnosis: rules + LightGBM + SHAP                     │        │
-   │ RAG: bge-small (fastembed) + pgvector                  │        │
-   │ Policy engine R1–R9 (deterministic)                    │        │
-   └───────────────────┬────────────────────────────────────┘        │
-        MCP server /mcp/ (official SDK, Streamable HTTP, 15 tools) ◄─┘
-                     │
-        Postgres 16 + pgvector (embedded via pgserver, no Docker)
+ Merchant phone (Expo app)    Laptop / Soundbox (Next.js)              Customer phone
+ Home · Munimji · Hisaab ·    /soundbox  standee, Scan & Pay QR,       /q   Scan & Pay checkout
+ Udhaar · Bolo · Salah ·               wake word, announcements       /pay/[id]  udhaar link
+ scan · onboard               /console   Merchant Health (Paytm, lenders)
+                              /demo      presenter: live-day events
+            │                        │  REST + WebSocket events          │
+            └────────────────────────┼───────────────────────────────────┘
+                         FastAPI, one process (:8000)
+ ┌───────────────────────────────────┼──────────────────────────────────────────────┐
+ │ Live ledger (live.py): record() is the one path for money in/out                │
+ │   → balance → forecast recomputed → Soundbox (amount only) → phone (private)     │
+ │ LangGraph loop: money map → forecast → diagnose → plan → policy                  │
+ │   → interrupt(approval) → execute tools → verify                                 │
+ │ Forecast: Chronos-2 + covariates → Monte Carlo over payables, EDI, live alerts   │
+ │ Voice: Whisper → guard → wake word → rule-based intents → templates → Edge TTS   │
+ │ OCR: OCRia-nano-1 (CPU) + Qwen vision → reconcile → checks → merchant confirms   │
+ │ Insights, tips, Suniye narration: deterministic templates in hi / mr / en        │
+ │ Diagnosis: rules + LightGBM + SHAP · RAG: bge-small + pgvector                   │
+ │ Policy engine R1–R9 (deterministic) · approval tokens                            │
+ └───────────────────────────────────┬──────────────────────────────────────────────┘
+          MCP server /mcp/ (official SDK, Streamable HTTP, 15 tools) ◄── any MCP client
+                                     │
+          Postgres 16 + pgvector (embedded via pgserver, no Docker)
 ```
 
-**Adoption by Paytm:** every MCP tool maps 1:1 to an existing Paytm/partner API (settlements, Account Aggregator FIU, lender offers/KFS, payment links, Soundbox push). Swap the mock implementations in `backend/app/tools.py` for real calls; the agents, policy and UI stay the same. Any MCP client (Paytm's own agents, MCP Inspector, Claude Desktop) can use the server.
+**One payment, end to end:**
+1. A judge's phone opens `/q` and pays.
+2. `POST /api/live/qr-pay` → `live.record()` writes the ledger and updates the balance.
+3. The forecast is recomputed.
+4. WebSocket events go out:
+   - `txn`: the Soundbox speaks and bumps its count, and the phone refreshes;
+   - a private `munimji_note` and an `alert` if a gap appears;
+   - the console's live panel updates.
+
+**One plan, end to end:**
+1. `POST /api/plan`: the planner ranks non-loan options first and picks the shortest allowed loan product.
+2. The policy engine checks R3, R4 and R6, and LangGraph pauses at the approval interrupt.
+3. The merchant approves, and an approval token is issued (R1).
+4. The MCP tools run and every call is logged; then the forecast is checked again.
+
+**Adoption by Paytm:**
+- Every MCP tool maps 1:1 to an existing Paytm or partner API: settlements, Account Aggregator FIU, lender offers/KFS, payment links, Soundbox push.
+- Swap the mock implementations in `backend/app/tools.py` for real calls; the agents, policy and UI stay the same.
+- Any MCP client (Paytm's own agents, MCP Inspector, Claude Desktop) can use the server.
 
 ### Guardrails (deterministic, `backend/app/services/policy.py`)
-- **R1:** no money movement without the merchant's approval token. Enforced *inside* the MCP tools.
+- **R1:** no money movement without the merchant's approval token, enforced *inside* the MCP tools.
 - **R2:** no messages 7 pm–8 am; one reminder per customer every 3 days.
 - **R3:** credit only if coverage ≥ 60% and repayments ≤ 35% of low-case income.
 - **R4:** non-loan steps first.
 - **R5:** restructuring goes to a human at the lender.
-- **R6:** KFS and ≥1-day cooling-off before any loan.
+- **R6:** KFS and a ≥1-day cooling-off before any loan.
 - **R7:** bank data only with AA consent.
-- **R8:** every ₹ the AI says must come from a tool. Unsupported sentences are removed.
+- **R8:** every ₹ the AI says must come from a tool; unsupported sentences are removed.
 - **R9:** no adverse action by AI.
+- **Activation lock:** no Munimji feature works before consent.
+- **Sandbox payments** never ask for a PIN.
 
 ### Tech stack (open source / open weights)
 | Layer | Choice |
 |---|---|
-| Mobile | Expo SDK 58 (React Native), expo-router, react-native-svg, expo-audio, expo-image-picker |
-| Web | Next.js 16 + Tailwind 4 |
+| Mobile | Expo SDK 58 (React Native), expo-router, react-native-svg, expo-audio, expo-image-picker; UI in hi/mr/en |
+| Web | Next.js 16 + Tailwind 4, `qrcode` |
 | Backend | FastAPI, psycopg 3, **pgserver** (Postgres 16 + pgvector 0.6, no Docker) |
 | Agents | LangGraph 1.x, langchain-mcp-adapters, **MCP Python SDK** (FastMCP, stateless Streamable HTTP) |
-| LLM | **openai/gpt-oss-120b** (agent), **gpt-oss-20b** (translation) on Groq, both open weights, reasoning effort "low" |
-| Vision | **Qwen 3.8 27B** (open weights) on Groq as the second khata reader |
-| OCR | **OCRia-nano-1** via LiteParse (CPU). **PaddleOCR PP-OCRv5** (Apache-2.0) switchable via `OCR_ENGINE=paddle`, the recommended production path because OCRia's licence needs a commercial agreement at Paytm scale. OXR-1.0 tested and rejected (needs ≥24 GB GPU). |
-| Speech | **Whisper large-v3-turbo** (Groq), **Edge TTS** (hi/mr/en… voices) |
-| Forecast | **Chronos-2** (Amazon, 120M) with festival/salary/weekday/rain covariates; statsforecast-style seasonal baseline |
+| LLM | **openai/gpt-oss-120b** (agent) and **gpt-oss-20b** (translation) on Groq; both open weights |
+| Vision | **Qwen 3.8 27B** (open weights) on Groq, as the second khata reader |
+| OCR | **OCRia-nano-1** via LiteParse (CPU).<br>**PaddleOCR PP-OCRv5** (Apache-2.0) is switchable via `OCR_ENGINE=paddle`; it is the production path, because OCRia needs a commercial licence at Paytm scale. |
+| Speech | **Whisper large-v3-turbo** (Groq), **Edge TTS** |
+| Forecast | **Chronos-2** (Amazon, 120M) with festival, salary, weekday and rain covariates; seasonal baseline |
 | ML | LightGBM + SHAP |
 | RAG | fastembed `BAAI/bge-small-en-v1.5` + pgvector |
-| Future | AI4Bharat (IndicConformer, Indic Parler-TTS), Sarvam models, NPCI UPI Reserve Pay for supplier autopay |
+| Future | AI4Bharat (IndicConformer, Indic Parler-TTS), Sarvam, NPCI UPI Reserve Pay for supplier payments |
 
 ---
 
-## 5. Run it
+## 10. Run it
 
-**Prerequisites:** Python 3.12, Node 20+, Expo Go (SDK 58) on your phone, laptop and phone on the same Wi-Fi.
+**Prerequisites:** Python 3.12, Node 20+, Expo Go (SDK 58) on your phone, and the laptop and phone on the same Wi-Fi or hotspot.
 
 ```powershell
 # one time
@@ -177,75 +370,126 @@ $env:PYTHONPATH="."; .\.venv\Scripts\python -m data_gen.generate --merchants 120
 cd ..\web; npm install; cd ..\mobile; npm install
 ```
 
-1. Put your Groq key in `.env` (`GROQ_API_KEY=`). No IP address to set: the laptop's address is detected automatically on any Wi-Fi or phone hotspot.
+1. Put your Groq key in `.env` (`GROQ_API_KEY=`). The laptop's address is detected automatically. Without a key, everything except voice and the LLM still works.
 2. Start the three parts, each in its own terminal:
-   - Backend: `cd backend; python app.py` (port 8000; any Python works, it switches to `.venv` itself and prints the phone URLs)
-   - Website: `cd web; bun dev` (or `npm run dev`; port 3000)
-   - App: `cd mobile; npx expo start --lan` (port 8081)
+   - **Backend:** `cd backend; python app.py` (port 8000; it switches to `.venv` itself and prints the phone URLs).
+   - **Website:** `cd web; bun dev` (or `npm run dev`; port 3000).
+   - **App:** `cd mobile; npx expo start --lan` (port 8081).
 
    Or run `./start-all.ps1`, which opens all three.
-3. Windows Firewall: allow Python and Node on private networks (ports 8000, 3000, 8081).
-4. Phone: open Expo Go and scan the QR in the Expo window. Laptop: open `http://localhost:3000/soundbox` and click **Power on**. Second screen: `http://localhost:3000/console`. The laptop, your phone and judges' phones must be on the same Wi-Fi or hotspot.
+3. **Windows Firewall:** allow Python and Node on private networks (ports 8000, 3000, 8081). Judges' phones need port 3000 to open the Scan & Pay page.
+4. **Open everything:**
+   - Phone: Expo Go → scan the QR in the Expo window.
+   - Laptop: `http://localhost:3000/soundbox` → **Power on**.
+   - Second tab: `http://localhost:3000/console`.
+   - Third tab: `http://localhost:3000/demo` (the presenter controls).
+5. **Reset any time:**
+   - long-press the footer on the app's Home screen;
+   - or Console → Presenter tools;
+   - or `POST /api/demo/reset`.
 
-**Tests:**
-- `backend/tests/smoke_test.py`: full demo flow plus a real MCP client session (all pass).
-- `backend/tests/evals.py`: 39 voice-answer evals (39/39 pass).
-- `backend/tests/demo_flow_test.py`: the exact stage demo (what-ifs, udhaar-only approval, gap shrinking per payment, stale-bank failure mode): all pass.
-- `backend/tests/groq_test.py`: OCR structuring, agent and voice clips.
+**Tests** (with the backend running; all pass):
+- `backend/tests/smoke_test.py`: the full flow, plus a real MCP client session.
+- `backend/tests/demo_flow_test.py`: the exact stage demo (what-ifs, udhaar-only approval, the gap shrinking per payment, the stale-bank failure mode).
+- `backend/tests/live_test.py`: the live shop day, 16 checks.
+- `backend/tests/insights_test.py`: Hisaab, Salah, narration in 3 languages, pre-activation lock.
+- `backend/tests/privacy_test.py`: Soundbox privacy rules.
+- `backend/tests/evals.py`: 39 voice-answer evals.
+- `backend/tests/ocr_eval.py`, `groq_test.py`: OCR, agent and voice clips.
 
-**MCP Inspector:** `npx @modelcontextprotocol/inspector`, then Streamable HTTP `http://localhost:8000/mcp/` with header `Authorization: Bearer munimji-demo-token`.
-
----
-
-## 6. Demo runbook (8 minutes): full script with what to say in [DEMO_SCRIPT.md](DEMO_SCRIPT.md)
-Before starting: long-press the footer on the app's Home screen (or `POST /api/demo/reset`). Soundbox powered on, console open, speaker connected.
-
-| Time | Do | Say |
-|---|---|---|
-| 0:00 | Soundbox **🎙 Munimji** button (briefing) | "This message doesn't exist today." |
-| 0:45 | 3 numbers: 1.4 cr kiranas · 41% have credit · DLG rising | "Cash arrives on the wrong day." |
-| 1:30 | App → **Activate Munimji** → consent → **35% → 70%** | "Paytm saw only its own QR." |
-| 2:30 | **Scan bill** (handwritten Shree Ganesh bill) → *Totals add up* → red card *गुरुवार ~₹11,493 kam* | "The bill was the missing piece." |
-| 3:15 | **Scan khata** (handwritten page) → 5 open, ₹8,500, struck-off rows paid | "Real Hindi handwriting." |
-| 3:45 | Say **"Suno Munimji"** to the Soundbox → *"जी, बोलिए?"* → "aaj 4200 cash aaya, 1500 doodhwale ko diya" → coverage 100% | Jarvis for the shop, in Hindi, under a second |
-| 4:15 | **Munimji tab**: chart + **Kyun?** | "Every number computed, not written by AI." |
-| 4:45 | **Make a plan** → tick only *Collect udhaar* → **Haan, karo** | "No loan needed first." |
-| 5:30 | Judge scans the **QR on the Soundbox standee** → pays → Soundbox speaks | The wow moment |
-| 6:15 | Console: Worklist → Rajesh (merchant 360, SHAP) → responsible-lending check (blocked) → Lender reviews → approve | Restraint + human decisions |
-| 7:15 | Impact tab + close | "Paytm sees the payment. Munimji sees the month." |
-
-**Fallbacks:**
-- No internet: use cached TTS. Typed Bolo works if voice fails.
-- If OCR struggles on a live photo, tap the sample images.
-- "Simulate a ₹100 walk-in payment" under the Soundbox fires an announcement.
+**MCP Inspector:** run `npx @modelcontextprotocol/inspector`, then connect over Streamable HTTP to `http://localhost:8000/mcp/` with the header `Authorization: Bearer munimji-demo-token`.
 
 ---
 
-## 7. Likely questions
+## 11. Likely questions (more in [MUNIMJI_PLAN.md §15](MUNIMJI_PLAN.md))
+- **"Paytm already has an AI Soundbox and a khata."** Both look at the past and at Paytm's QR. Munimji sees all the money with consent, forecasts 14 days, plans the fix, and acts only on "Haan, karo". It would run on them, not replace them.
 - **"Paytm already predicts delinquency."** Yes, inside its risk team. Munimji is the merchant-facing CFO Paytm promised, and it sees money Paytm can't (other UPI, cash, payables).
-- **"Will merchants share bank data?"** AA is consent-based (310M+ linked accounts). The value exchange is explicit: better forecasts and safer, cheaper offers. Coverage is always shown.
-- **"Isn't this pushing loans?"** Non-loan steps first; credit only within R3; we demo the AI refusing.
-- **"LLM hallucinating money?"** Numbers only come from tools. R8 strips unsupported sentences, and drivers are computed.
-- **"Cost at 1.6 crore merchants?"** Daily CPU forecasts (0.4 s), small open models on demand, cached audio.
-- **"Is the data real?"**
-  - Weather is real (Open-Meteo).
-  - Facts are sourced.
-  - Merchants are simulated, calibrated to public numbers (assumptions in `data/calibration/params.csv`).
-  - Bank statements follow the ReBIT AA schema.
-  - No Paytm private data is used.
+- **"Will merchants share bank data?"** AA is consent-based (310M+ linked accounts). The value is explicit: an earlier warning, his own udhaar back, safer offers. Coverage is always shown.
+- **"Isn't this pushing loans?"** Non-loan steps come first; credit only within R3; we demo the AI refusing a loan.
+- **"Does the LLM hallucinate money?"** Numbers come only from tools, R8 strips unsupported sentences, and the drivers are computed. 39/39 evals, zero invented ₹.
+- **"What does it cost at 1.6 crore merchants?"** Daily CPU forecasts (0.4 s each), most answers with no LLM call, and cached audio.
+- **"Is the data or the payment real?"** The documents, weather, festivals and facts are real. The merchants and payments are a calibrated sandbox, labelled as such. No Paytm private data is used.
 
 ---
 
-## 8. Repo map
+## 12. Repo map
 ```
-backend/   FastAPI app (app/), tools + MCP server, services (forecast, diagnosis, policy, planner, ocr, voice, rag, llm),
-           data_gen/ (simulator, enrich, seed), tests/ (incl. ocr_eval.py)
-data/docs/ Real photos only: 2 handwritten khata pages, 3 bills (handwritten, printed GST, handwritten with a planted error)
-web/       Next.js: /soundbox, /pay/[id], /console
-mobile/    Expo app: Home, Munimji, Udhaar, Bolo, onboard, scan
-data/      facts, calendar, weather, calibration, lending, docs (khata/bills), rag, voice, generated/
+backend/   FastAPI app (app/): main, live (shop day), insights, tips, explain, tools + MCP server,
+           services (forecast, diagnosis, policy, planner, ocr, voice, intent, rag, llm);
+           data_gen/ (simulator, seed); tests/
+web/       Next.js: /soundbox, /q (Scan & Pay), /pay/[id] (udhaar link), /console, /demo (presenter)
+mobile/    Expo app: Home, Munimji, Hisaab, Udhaar, Bolo (tabs); onboard, scan, salah, privacy
+data/      research facts, calendar, weather, calibration, lending, docs (real khata/bill photos), rag, generated/
 context/   project context files (overview, architecture, UI, standards, progress)
-MUNIMJI_PLAN.md   full pitch & product plan
+MUNIMJI_PLAN.md   full product and pitch · DEMO_SCRIPT.md   stage script
 ```
+
+---
+
+## 13. Glossary
+The terms we use, what each one means, and where it shows up in Munimji.
+
+For **how the key techniques actually work**, step by step with Rahul's numbers, see [MUNIMJI_PLAN.md §9b](MUNIMJI_PLAN.md). It covers:
+- the three WCM levers;
+- quantiles, Chronos-2 and covariates;
+- Monte Carlo (how "86% chance" is calculated);
+- MAPE and backtesting;
+- LightGBM + SHAP and two-reader OCR;
+- grounding, the approval interrupt and FOIR;
+- MCP, RAG and Account Aggregator.
+
+### Finance: what Munimji manages
+| Term | Meaning | In Munimji |
+|---|---|---|
+| **Working capital management (WCM)** | Managing short-term money (cash, receivables, payables, stock) so a business can always pay its bills on time | The whole product: forecast the gap, then fix it |
+| **Working capital** | Current assets minus current liabilities: the money tied up in running the shop day to day | Cash in hand + bank + udhaar owed to Rahul − bills he owes |
+| **Liquidity / cash-flow gap (shortfall)** | A day when the money going out is more than the cash available, even if the business is profitable | "Thursday ₹11,408 short" |
+| **Accounts receivable** | Money customers owe the business | Udhaar in the khata (₹8,500) |
+| **Accounts payable** | Money the business owes suppliers and landlords | Distributor, dairy, rent |
+| **DSO / DPO** | Days sales outstanding: how long customers take to pay. Days payables outstanding: how long the business takes to pay suppliers. | Collecting udhaar lowers DSO; splitting a supplier bill raises DPO |
+| **Cash conversion cycle (CCC)** | Days of inventory + DSO − DPO: how long cash is stuck before it comes back | What Munimji shortens |
+| **Liquidity buffer** | A safety cushion kept above zero | The "bad case" the plan covers |
+| **Cash-flow forecasting** | Predicting daily money in and out over a horizon | 14 days, every day |
+
+### Lending and payments
+| Term | Meaning | In Munimji |
+|---|---|---|
+| **Cash-flow-based lending** | Lending decided on a business's actual inflows rather than collateral or a credit score alone | Loans sized from the forecast's low case |
+| **Debt-service capacity / FOIR** | How much of income can safely go to repayments (fixed obligations to income ratio) | R3: repayments ≤ 35% of low-case income |
+| **Working-capital loan / bridge loan** | A short loan that covers a timing gap until expected money arrives | Chhota Credit ₹5,000 / 7 days; Stock-up ₹50,000 / 45 days |
+| **EDI** | Equated daily instalment: a loan repayment deducted daily from settlements | Rahul's ₹950 a day |
+| **DPD / delinquency** | Days past due; a loan 90+ DPD is seriously delinquent | Micro-business delinquency 2.2% |
+| **DLG** | Default loss guarantee: the platform covers part of the lender's losses (RBI cap 5%) | Why Paytm gains from fewer defaults |
+| **KFS / APR** | Key fact statement: RBI-mandated summary of a loan's total cost. Annual percentage rate. | Shown before any loan (R6) |
+| **Cooling-off period** | Days after taking a digital loan when the borrower can exit without penalty (≥1 day) | R6 |
+| **Early warning system (EWS)** | Signals that a borrower may default, raised before it happens | The console's worklist |
+| **Underwriting** | Deciding whether and how much to lend | Better with 70–100% data coverage |
+| **P2M / GMV** | Person-to-merchant UPI payments / gross merchandise value processed | Udhaar links add GMV on Paytm rails |
+| **T+1 settlement** | Merchant money credited the next working day | An input to the forecast |
+| **Account Aggregator (AA), FIP / FIU** | RBI's consent framework for sharing financial data; FIP = data holder (bank), FIU = data user | How Munimji sees other UPI and card money |
+| **Consent artefact** | The machine-readable record of what was shared, why and for how long | Stored per consent; revocable |
+| **DPDP Act 2023** | India's data-protection law: purpose-limited, revocable consent | Consent rules and data minimisation |
+
+### AI and engineering
+| Term | Meaning | In Munimji |
+|---|---|---|
+| **Agentic AI / autonomous agent** | AI that plans, takes actions through tools and checks results, not just answers | Plan → approve → execute → verify |
+| **Human-in-the-loop (HITL)** | A person must approve before the AI acts | "Haan, karo"; lender approval for restructuring |
+| **LangGraph interrupt** | A pause point in an agent graph that waits for human input, then resumes | The approval step |
+| **MCP (Model Context Protocol)** | An open standard for exposing tools and data to AI agents | 15 tools mapping to Paytm/partner APIs |
+| **Time-series foundation model, zero-shot** | A model pre-trained on many time series that forecasts new ones without retraining | Chronos-2 |
+| **Covariates** | Extra inputs that explain a series, known in advance or observed | Festivals, salary week, weekday, rain |
+| **Probabilistic forecast, quantiles (P10/P50/P90)** | A range of outcomes with probabilities instead of one number | The forecast band and "86% chance" |
+| **Monte Carlo simulation** | Running thousands of random scenarios to estimate a probability | Chance of running short each day |
+| **MAPE** | Mean absolute percentage error: average forecast error | 18.9% vs 38.1% baseline |
+| **Backtest** | Testing a forecast on past data it hasn't seen | 9 backtests |
+| **LightGBM / SHAP** | A fast gradient-boosted tree model / a method that explains each prediction feature by feature | Merchant diagnosis with top reasons |
+| **OCR / VLM** | Optical character recognition / vision-language model that reads images | Khata and bill scans |
+| **STT / TTS / VAD** | Speech-to-text / text-to-speech / voice-activity detection | Whisper, Edge TTS, wake word |
+| **RAG** | Retrieval-augmented generation: the AI answers from retrieved documents | Loan terms, RBI rules |
+| **Guardrails, deterministic** | Fixed rules in code (not AI) that always give the same result | R1–R9 policy engine |
+| **Hallucination / grounding** | AI stating things that aren't true / tying every claim to source data | R8: every ₹ must come from a tool |
+| **Prompt injection** | Text that tries to trick an AI into ignoring its rules | 6/6 attack evals blocked |
+| **Open weights** | Models whose weights are public, so they can be self-hosted | gpt-oss, Qwen, Chronos-2, Whisper |
 
 *Prototype for the Paytm Build for India AI Hackathon. Not affiliated with or endorsed by Paytm. All merchant data is synthetic. Lender names are fictional.*

@@ -298,6 +298,9 @@ def pay_link(link_id: str) -> dict:
     db.ex("UPDATE payment_links SET status='paid', paid_at=now() WHERE id=%s", (link_id,))
     db.ex("UPDATE udhaar SET status='paid', paid_at=now() WHERE id=%s", (l["udhaar_id"],))
     db.ex("UPDATE state SET bank_balance=bank_balance+%s WHERE merchant_id=%s", (l["amount"], mid))
+    # also in today's live ledger (balance already updated above)
+    db.ex("INSERT INTO live_txns(merchant_id,direction,amount,channel,kind,payer,app,note,ref) "
+          "VALUES(%s,'in',%s,'paytm','udhaar_repay',%s,'Paytm link',%s,%s)", (mid, l["amount"], l["customer"], "Udhaar payment link", link_id))
     events.trace("update_ledger: udhaar marked paid, balance +" + inr(l["amount"]), {"customer": l["customer"]}, via="app",
                  ms=int((time.time() - t0) * 1000))
     t1 = time.time()

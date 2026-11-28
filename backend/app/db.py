@@ -113,6 +113,9 @@ CREATE TABLE IF NOT EXISTS documents(
 CREATE TABLE IF NOT EXISTS rag_chunks(
   id serial PRIMARY KEY, source text, heading text, content text, embedding vector(384));
 CREATE TABLE IF NOT EXISTS kv(k text PRIMARY KEY, v jsonb);
+CREATE TABLE IF NOT EXISTS live_txns(
+  id serial PRIMARY KEY, merchant_id text, ts timestamptz DEFAULT now(), direction text, amount real, channel text,
+  kind text, payer text, app text, note text, ref text);
 """
 
 

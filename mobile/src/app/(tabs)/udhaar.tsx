@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React from 'react';
-import { RefreshControl, ScrollView, Text, View } from 'react-native';
+import { Alert, Platform, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { api } from '../../lib/api';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { dayL, Key, Lang, tr } from '../../lib/i18n';
 import { useStore } from '../../lib/store';
@@ -22,7 +23,8 @@ const AVATAR = ['#2A78D6', '#EB6834', '#1BAF7A', '#7C5CD6', '#C2417A', '#0E8C9A'
 
 export default function Udhaar() {
   const insets = useSafeAreaInsets();
-  const { udhaar, refresh, loading, forecast, activated } = useStore();
+  const { udhaar, refresh, loading, forecast, activated, setToast } = useStore();
+  const [sending, setSending] = React.useState(false);
   const { t, lang } = useT();
   const today = forecast?.today ?? new Date().toISOString().slice(0, 10);
   const entries = (udhaar?.entries ?? []).map((e) => ({ ...e, age: daysBetween(e.given_date, today) }));
@@ -66,7 +68,18 @@ export default function Udhaar() {
               ))}
             </Row>
             {oldest ? <Sub style={{ marginTop: 10 }}>{t('oldest', { n: nameOf(oldest), a: inr(oldest.amount), d: oldest.age })}</Sub> : null}
-            <Btn title={t('collect_btn')} icon="paper-plane" style={{ marginTop: 12 }} onPress={() => router.navigate('/munimji')} />
+            <Btn title={t('send_links')} icon="paper-plane" loading={sending} style={{ marginTop: 12 }} onPress={() => {
+              const msg = t('send_confirm', { n: open.filter((e) => e.status === 'open').length, x: inr(open.filter((e) => e.status === 'open').reduce((a, e) => a + e.amount, 0)) });
+              const go = async () => {
+                setSending(true);
+                try { const r = await api.remind(); setToast({ title: t('links_sent_toast', { n: r.sent.length }), body: r.sent.map((s) => s.customer).join(', '), tone: 'success' }); refresh(); }
+                catch (e: any) { setToast({ title: 'Munimji', body: e.message, tone: 'warn' }); }
+                finally { setSending(false); }
+              };
+              if (Platform.OS === 'web') { if (window.confirm(msg)) go(); }
+              else Alert.alert(t('send_links'), msg, [{ text: t('cancel'), style: 'cancel' }, { text: 'Haan, karo', onPress: go }]);
+            }} disabled={!open.some((e) => e.status === 'open')} />
+            <Btn title={t('full_plan')} kind="ghost" style={{ marginTop: 8 }} onPress={() => router.navigate('/munimji')} />
             <Sub style={{ textAlign: 'center', marginTop: 6, fontSize: 11 }}>{t('collect_note')}</Sub>
           </>
         ) : null}

@@ -2,12 +2,25 @@
 
 **One sentence to remember:** *Munimji is a CFO on the Paytm Soundbox. It tells a shopkeeper, in their language, that money will run short before it happens, and fixes it with their OK: udhaar first, loans last. And it never talks about his money in front of customers.*
 
+**If a judge asks "what is it, technically?":** *Agentic working capital management (WCM) for micro-merchants: a probabilistic cash-flow forecast finds the liquidity gap, then Munimji closes it with receivables collection, payables re-timing, and only then a cash-flow-based loan capped by debt-service capacity, each step human-approved.* (Terms: README §13 Glossary. Full pitch: MUNIMJI_PLAN.md §1.)
+
+## Pitch lines to have ready
+- **Opening:** "Kiranas don't have a profit problem. They have a working-capital problem: cash arrives on the wrong day."
+- **Coverage:** "Paytm sees 35% of Rahul's money. With Account Aggregator consent, 70%. With his voice, 100%."
+- **Restraint:** "Udhaar first, supplier timing second, a loan last, and sometimes Munimji says no."
+- **Trust:** "Every rupee it speaks comes from a tool. It can't invent a number: 39 out of 39 evals."
+- **Privacy:** "It never says names or debts aloud in front of customers."
+- **For Paytm:** "An early-warning system for loans Paytm now guarantees, more right-sized loans, and udhaar collected on Paytm rails."
+- **Close:** "Paytm sees the payment. Munimji sees the month."
+
 ## Setup (10 minutes before)
 1. Laptop: run the backend (`cd backend; python app.py`), web (`cd web; bun dev`) and Expo (`cd mobile; npx expo start --lan`). Wait for **READY: safe to demo**. Laptop and phone on the same Wi-Fi or your phone's hotspot.
 2. Laptop tab 1: `http://localhost:3000/soundbox` → **Power on** → **Enable hands-free** (allow mic). Bluetooth speaker connected.
 3. Laptop tab 2: `http://localhost:3000/console`.
 4. Phone: Munimji in Expo Go. Put the **5 photos in your phone gallery** (one album): khata page 1, khata page 2, Shree Ganesh bill, Om Sai Dairy bill, Jai Bhavani bill.
 5. **Rehearse once, then reset.** Do the whole flow once (this also caches the photo readings, so stage scans are instant), then reset (below). The paper originals go on the table as props.
+
+**Live demo control:** open `http://localhost:3000/demo` on the laptop (second tab). It triggers real-world events and shows money, the gap and today's payments live. The Soundbox standee now has Rahul's own **Scan & Pay QR**: any phone on the same Wi-Fi/hotspot can scan it, pick GPay/PhonePe/Paytm/BHIM and pay (sandbox: no PIN, no money moves).
 
 ## Reset to a brand-new merchant (any time)
 Any one of these puts Rahul back to "not activated", clears scanned bills, khata, payments, plans and Soundbox settings:
@@ -24,16 +37,32 @@ The phone app, Soundbox page and console all refresh themselves. The phone shows
 | 0:00 | Soundbox page: **Simulate a ₹100 walk-in payment** → *"पेटीएम पर ₹100 प्राप्त हुए"* | "This is Rahul's shop in Borivali. Every Paytm Soundbox says *₹100 received*, and the new AI Soundbox can tell him what came in yesterday. Nothing tells him that on Thursday he'll be eleven thousand rupees short." |
 | 0:30 | Problem slide: 1.4 cr kiranas · 41% of MSMEs ever had formal credit · Paytm's DLG costs rising | "Small shops don't fail for lack of profit. They fail when cash arrives on the wrong day. And Paytm now shares that default risk." |
 | 1:10 | Phone Home → **Activate Munimji** → language **हिंदी** → **Munimji kahaan bole?** → *App + Soundbox*, *Before opening & after closing*, answers to phone → bank consent → **35% → 70%** | "First question Munimji asks: where may I speak? A shop is full of customers. Munimji never says money or names aloud during shop hours. Then consent: Paytm sees 35% of Rahul's money; with Account Aggregator, Munimji sees PhonePe, GPay and card too." |
-| 2:10 | **Scan bill → Gallery → Shree Ganesh photo** → 8 items, *Totals add up*, due date assumed 3 Dec (yellow) → **Sahi hai** → red card *गुरुवार ~₹11,493 कम (85%)* | "A handwritten bill. Munimji checks every line, qty × rate, and the total, and asks Rahul to confirm. The bill was the missing piece: Thursday, ₹11,493 short." |
+| 2:10 | **Scan bill → Gallery → Shree Ganesh photo** → 8 items, *Totals add up*, due date assumed 3 Dec (yellow) → **Sahi hai** → red card *गुरुवार ~₹11,408 कम (86%)* | "A handwritten bill. Munimji checks every line, qty × rate, and the total, and asks Rahul to confirm. The bill was the missing piece: Thursday, ₹11,408 short." |
 | 2:50 | **Scan khata → Gallery → page 1** → 5 open, ₹8,500 = the balance he wrote; struck-off rows = paid; fix one yellow name by typing (e.g. Arif Khan) → **Sahi hai** | "Real Hindi handwriting. Struck-off means paid; the total matches what Rahul wrote. If it isn't sure of a name, it asks. Rahul is always the one who confirms." |
 | 3:30 | Munimji tab → chart → tap Thursday → **Kyun?** | "Every number is computed: rent, distributor, slower post-Diwali sales. Not written by AI." |
-| 4:00 | **Make a plan** → what-if line → keep *Collect udhaar* → **Haan, karo** | "No loan. Udhaar first. *If about ₹5,100 of udhaar comes in, Thursday's gap drops from ₹11,493 to ₹6,393.*" |
-| 4:30 | **THE MOMENT:** a judge is "the customer": scans the QR on the Soundbox standee → **Pay ₹2,400** | Soundbox says only *"पेटीएम पर ₹2,400 प्राप्त हुए"*. Rahul's phone buzzes privately: *"Ramesh जी का उधार जमा हुआ, गुरुवार की कमी ₹11,493 से घटकर ₹9,093."* "A customer is standing at the counter, so Munimji whispers to the phone. It never tells the shop who owed money." |
+| 4:00 | **Make a plan** → what-if line → keep *Collect udhaar* → **Haan, karo** | "No loan. Udhaar first. *If about ₹5,100 of udhaar comes in, Thursday's gap drops from ₹11,408 to ₹6,308.*" |
+| 4:30 | **THE MOMENT:** a judge is "the customer": scans the QR on the Soundbox standee → **Pay ₹2,400** | Soundbox says only *"पेटीएम पर ₹2,400 प्राप्त हुए"*. Rahul's phone buzzes privately: *"Ramesh जी का उधार जमा हुआ, गुरुवार की कमी ₹11,408 से घटकर ₹9,008."* "A customer is standing at the counter, so Munimji whispers to the phone. It never tells the shop who owed money." |
 | 5:10 | Phone Home → **Soundbox is private now → Shop is empty · Speak now** → to the Soundbox: **"Suno Munimji"** → *"जी, बोलिए?"* → **"Agar supplier ko aadha Saturday ko dun to?"** | Munimji speaks: *"…गुरुवार सुरक्षित रहेगा… शनिवार के भुगतान के बाद भी ₹… बचेंगे."* (the exact amount depends on who has paid so far) "Shop is empty, so now it talks. Jarvis for the shop: under a second, in Hindi, and it can't invent a rupee." |
 | 5:50 | **Scan bill → Gallery → Jai Bhavani** → red line: *Instant noodles: 48 × 14 = ₹672, bill says ₹762 (₹90 extra)* → **Correct to ₹672** | "It doesn't just read bills. It audits them." |
 | 6:20 | Console → **Worklist** → Rajesh → responsible-lending check ₹1,00,000 → *Blocked* → **Lender reviews** → approve 30-day plan | "This is Paytm's side: 1,206 merchants, ₹6.5 Cr lent. Munimji refuses a loan that would eat 41% of a slow day's income; humans decide restructuring." |
 | 7:00 | Console → **Audit log** (and optionally **Model quality**) | "Every action is a real tool call over MCP, logged. Forecast error 18.9% vs 38.1% baseline; 39/39 voice tests, zero invented numbers." |
 | 7:40 | Close | "Paytm sees the payment. **Munimji sees the month**, and keeps it private." |
+
+## Live day: what you can show (any order, all real ledger → forecast → app)
+
+Reset puts Rahul at **10:30 am on Sat 28 Nov**: the shop opened at 8, so ~₹2,170 has already come in (₹790 of it on the Paytm QR, which is all Paytm can see before he activates Munimji). From then on every event moves the numbers.
+
+| Scenario | How | What changes | Say |
+|---|---|---|---|
+| A customer pays | Judge scans **Scan & Pay** QR on the standee, enters ₹350, picks PhonePe | Soundbox: *"पेटीएम पर ₹350 प्राप्त हुए"*; phone **Aaj abhi tak** +₹350 live; Thursday gap −₹350 | "Any UPI app pays the Paytm QR. Every rupee lands in Rahul's ledger and the forecast in a second." |
+| Busy morning | /demo → **Morning rush** | 8 payments over 20 s, Soundbox counter climbs, Hisaab's **Aaj** bar grows | "This is a real shop's morning." |
+| Money Paytm can't see | /demo → **PhonePe QR ₹1,250** / **Cash ₹800** | PhonePe shows only after bank consent; cash only after "aaj … cash aaya" in Bolo | "Paytm sees 35%. With consent Munimji sees 70%, with his voice 100%." |
+| Surprise expense | /demo → **Fridge repair ₹6,500** | Gap ₹11,408 → ₹17,908; private alert on the phone | "The fridge breaks. Munimji knows in a second what it means for Thursday." |
+| Rain | /demo → **IMD heavy-rain alert** | Tomorrow/Monday sales −32%/−22%; ⚠ on those days in the calendar; gap grows | "It plans for the rain before the rain." |
+| Collect udhaar any day | Phone **Udhaar → Send Paytm links now** → confirm | 5 polite links; request QR appears on the standee; second send the same day is held (3-day rule) | "Even on a safe week, udhaar should come home." |
+| Customer pays udhaar | Judge scans the **request QR** (or /demo → Next customer pays) | Soundbox: amount only; phone privately: *Ramesh जी का उधार जमा हुआ…*; gap ₹11,408 → ₹9,008 | "Names and debts never said aloud in the shop." |
+| Growth needs a loan | /demo → **Wedding order ₹72,000** | ₹52,000 stock due Fri, caterer pays Mon → gap ~₹57,900 → plan: udhaar + split + **Festival Stock-up Loan ₹50,000 / 45 days** (prepay when the caterer pays) | "Good business that needs 3 days of working capital. Loans last, but the right loan, checked for affordability." |
+| Small gap after all fixes | Normal flow: **Make a plan** | udhaar + supplier split + **Chhota Credit ₹5,000 / 7 days** for the bad-case cushion | "It even says how much of the gap is covered without a loan." |
 
 ## What judges can try themselves
 - **Suniye:** on any screen tap the blue **सुनिए** pill; Munimji reads that screen aloud in the merchant's language (text shown too). Switch **हिंदी · मराठी · EN** in the Home header: the whole app, the voice and the Soundbox follow. Line to say: "If he can't read the screen, Munimji reads it to him."
@@ -63,4 +92,9 @@ The phone app, Soundbox page and console all refresh themselves. The phone shows
 - **Doesn't Paytm already predict risk?** Inside its risk team, yes. Munimji is merchant-facing (Paytm's own "CFO for every merchant" promise) and sees money Paytm can't.
 - **Why would a shopkeeper share bank data?** An earlier warning, cheaper and safer help. Coverage is shown honestly; consent is revocable.
 - **Isn't this pushing loans?** Non-loan steps first (R4); we showed it refusing one.
+- **What's new technically?** A probabilistic forecast (Chronos-2 + Monte Carlo), not a dashboard of past sales; a deterministic policy engine for lending rules; human-in-the-loop approval; tools over MCP so Paytm can plug in real APIs.
+- **How accurate?** 18.9% MAPE vs 38.1% for a seasonal baseline on backtests (simulated data; real accuracy needs a pilot). Decisions use the low case, not the average.
+- **How does Paytm make money?** Lower DLG losses, more right-sized loans, collections GMV on Paytm links, Soundbox retention. Details: MUNIMJI_PLAN.md §6.
+- **Is the payment real?** A sandbox checkout: no PIN, no money moves, but the same ledger → forecast → Soundbox path a real payment takes.
+- **Why not show top customers for discounts?** Most sales (cash, other UPI) have no customer identity, and discounts cost cash, the opposite of fixing a gap.
 - **Rural / bad network?** See "Rural, low literacy and low network" in the README.

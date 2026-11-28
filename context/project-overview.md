@@ -6,6 +6,8 @@ Munimji is an AI cash-flow manager for small Indian shopkeepers, built for the P
 
 It lives on the Paytm Soundbox and in the Paytm for Business app. With the merchant's consent it looks at all of their money: Paytm payments, other UPI and bank credits (Account Aggregator), cash spoken in by voice, and the khata/supplier bills scanned by camera. It forecasts the next 14 days, warns before money runs short, and fixes it with the merchant's approval: collecting udhaar via payment links, re-timing supplier payments, or offering right-sized credit from Paytm's lending partners. A console gives Paytm and lenders a portfolio view with explainable diagnoses and human-approval cases.
 
+In finance terms it is **agentic working capital management (WCM)** for micro-merchants: forecast the liquidity gap, then close it through receivables collection, payables re-timing and, last, cash-flow-based credit within debt-service limits. Docs use these terms with plain meanings (glossary in README §13).
+
 Origin: our first idea (an early-warning tool for Paytm's risk team) only saw Paytm's slice of the money and acted *on* the merchant. Munimji is the improved version: merchant-first, consent-based, whole-money view.
 
 ## Goals
@@ -16,7 +18,7 @@ Origin: our first idea (an early-warning tool for Paytm's risk team) only saw Pa
 
 ## Demo scenario
 
-Rahul Sharma, **Rahul General Stores, Borivali West, Mumbai** (kirana). Today = Sat 28 Nov 2026 (post-Diwali dip). Rent ₹18,000 due 1 Dec, dairy ₹8,990 due 2 Dec, distributor ₹28,214 (handwritten bill, due date assumed 3 Dec). Daily Paytm loan repayment ₹950. Five customers owe ₹8,500 udhaar (real handwritten khata page). Munimji predicts Thursday 3 Dec will be ~₹11,493 short (85%).
+Rahul Sharma, **Rahul General Stores, Borivali West, Mumbai** (kirana). Today = Sat 28 Nov 2026 (post-Diwali dip). Rent ₹18,000 due 1 Dec, dairy ₹8,990 due 2 Dec, distributor ₹28,214 (handwritten bill, due date assumed 3 Dec). Daily Paytm loan repayment ₹950. Five customers owe ₹8,500 udhaar (real handwritten khata page). Munimji predicts Thursday 3 Dec will be ~₹11,408 short (86%).
 
 ## Core User Flow
 
@@ -63,7 +65,7 @@ Before activation the app shows only what Paytm already has (Paytm QR sales); ev
 ## Scope
 
 ### In Scope
-- One Expo app, one Next.js web app (/soundbox, /pay/[id], /console), one FastAPI backend with an embedded MCP server
+- One Expo app, one Next.js web app (/soundbox, /q, /pay/[id], /console, /demo), one FastAPI backend with an embedded MCP server
 - Synthetic, calibrated data; demo-ready seeded state
 
 ### Out of Scope

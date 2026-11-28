@@ -14,6 +14,7 @@ export default function Soundbox() {
   const [gap, setGap] = useState<{ before: number; after: number; weekday: string } | null>(null);
   const [priv, setPriv] = useState<any>(null);
   const [qr, setQr] = useState<{ url: string; img: string; customer: string; amount: number } | null>(null);
+  const [shopQr, setShopQr] = useState<{ url: string; img: string } | null>(null);
   const [hf, setHf] = useState<"off" | "listening" | "hearing" | "thinking" | "awake" | "speaking">("off");
   const [heard, setHeard] = useState<string>("");
   const [lat, setLat] = useState<number | null>(null);
@@ -55,10 +56,19 @@ export default function Soundbox() {
     } catch {}
   };
   const loadPriv = () => get("/api/prefs").then(setPriv).catch(() => {});
-  useEffect(() => { loadQr(); loadPriv(); }, []);
+  // the shop's own Paytm QR (any UPI app can pay it) + today's real transaction count from the live ledger
+  const loadShop = async () => {
+    try {
+      const s = await get("/api/live/shop");
+      setShopQr({ url: s.qr_url, img: await QRCode.toDataURL(s.qr_url, { margin: 1, width: 360 }) });
+      const t = await get("/api/live/today");
+      setCount(t.txns.filter((x: any) => x.channel === "paytm" && x.direction === "in").length);
+    } catch {}
+  };
+  useEffect(() => { loadQr(); loadPriv(); loadShop(); }, []);
 
   useEvents((e) => {
-    if (e.type === "connected") { loadQr(); loadPriv(); }   // also after a backend restart
+    if (e.type === "connected") { loadQr(); loadPriv(); loadShop(); }   // also after a backend restart
     if (e.type === "prefs_updated" || e.type === "activated" || e.type === "demo_reset") loadPriv();
     if (e.type === "soundbox") {
       const p = e.payload;
@@ -78,7 +88,7 @@ export default function Soundbox() {
       loadQr();
       say("munimji", `उधार के ${e.payload.sent.length} पेमेंट लिंक भेजे गए।`);
     } else if (e.type === "demo_reset") {
-      setLines([]); setCount(0); setLcd({ top: "READY", main: "₹ 0" }); setQr(null); setGap(null);
+      setLines([]); setLcd({ top: "READY", main: "₹ 0" }); setQr(null); setGap(null); loadShop();
     }
   });
 
@@ -205,8 +215,18 @@ export default function Soundbox() {
             <div className="flex items-center justify-between"><Wordmark size={26} /><span className="text-xs font-bold text-muted">Accepted here · UPI</span></div>
             <div className="mt-1 font-extrabold">Rahul General Stores</div>
             <div className="text-xs text-muted">Borivali West, Mumbai</div>
-            {qr ? (
+            {shopQr && (
               <div className="mt-3 flex items-center gap-4">
+                <img src={shopQr.img} alt="Shop QR: scan and pay any amount" className="h-40 w-40 rounded-lg border border-line" />
+                <div>
+                  <div className="text-xs font-bold text-blue">SCAN &amp; PAY</div>
+                  <div className="text-lg font-black">Any amount, any UPI app</div>
+                  <div className="mt-1 text-xs text-muted">Scan with your phone camera. Sandbox: no money moves. The Soundbox announces it and Rahul&apos;s app updates live.</div>
+                </div>
+              </div>
+            )}
+            {qr ? (
+              <div className="mt-4 flex items-center gap-4 border-t border-line pt-4">
                 <img src={qr.img} alt="pay link QR" className="h-40 w-40 rounded-lg border border-line" />
                 <div>
                   <div className="text-xs font-bold text-blue">PAYMENT REQUEST</div>
@@ -216,7 +236,7 @@ export default function Soundbox() {
                 </div>
               </div>
             ) : (
-              <div className="mt-3 rounded-xl bg-tint p-4 text-sm text-navy">No pending payment requests. When Rahul sends a customer a request for their dues, its QR shows here.</div>
+              <div className="mt-3 rounded-xl bg-tint p-3 text-xs text-navy">No pending udhaar requests. When Rahul sends payment links, the next one shows here too.</div>
             )}
           </div>
           {gap && (

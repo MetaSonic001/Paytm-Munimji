@@ -91,6 +91,34 @@ Update this file after every meaningful implementation change.
 - MUNIMJI_PLAN.md §9b explains how each technique works with Rahul's numbers (WCM levers, quantiles, Chronos-2 + covariates, Monte Carlo 2,000 paths → 86%, MAPE/backtest, LightGBM + SHAP, two-reader OCR, grounding/R8, LangGraph interrupt + approval token, FOIR check, MCP, RAG, AA); written from the code in services/forecast.py, diagnosis.py, policy.py.
 - DEMO_SCRIPT.md: technical one-liner, pitch lines, more tough questions; probability 86%. mobile/ and web/ READMEs replaced with real ones.
 
+## Completed (setup hardening, 29 Nov)
+
+- `forecast.history()` raises a clear "database is not seeded" error instead of a KeyError on `total_amt`; the API prints a startup warning when the demo merchant has no data.
+- README run steps: never demo on public Wi-Fi (use own hotspot, firewall rules on the Private profile only); fresh clones must run `data_gen.seed`.
+
+## Completed (public tunnel access, 29 Nov)
+
+- Backend CORS was already `allow_origins=["*"]`; the real break over a cloudflared tunnel on :3000 was the web calling `https://<tunnel>:8000`. Now `web/lib/api.tsx` uses the page's own origin on any non-local host (localhost / IP / .local keep `host:8000`), and `web/next.config.ts` rewrites `/api`, `/static`, `/ws`, `/mcp` to `BACKEND_URL` (default `http://127.0.0.1:8000`). `allowedDevOrigins` adds `*.trycloudflare.com`, `*.ngrok-free.app`. Soundbox/demo QR and pay links go through `webUrl()` so they point at the tunnel. Verified: REST, WebSocket and TTS stream via :3000; web `tsc` clean. Not yet verified over a live tunnel.
+
+## Completed (teammate: WhatsApp + calls, 29 Nov)
+
+- Bolo/Soundbox udhaar dialog (`dialog.py`): offer after udhaar/shortfall/plan answers, any question about customers (profiles), "sirf do ko" → "which two?", names → links; spoken yes = approval for reminders only (no money moves). Customer questions ("Arif kaun hai?") answered any time.
+- Simulated WhatsApp (`whatsapp.py`, web `/chats`): 15 seeded chats, link cards with ticks, paid → payment bubble + "done" + thank-you, replies understood (promise date from the customer's own words, dispute/hardship/stop pause reminders), call summaries in chat.
+- Calls (`calls.py`, `converse.py`, web `/calls`): merchant check-in/alert (free/busy → callback, agenda, Q&A, actions), merchant helpline, customer follow-up (negotiation, promise, dispute, hardship, wrong person, escalate), supplier split within mandate, caterer advance (20–50%), customer call-back with message-taking. Policy before dialing, AI + recording disclosure, identity gate, safety filter, R8, consent-before-link, action dedupe, natural Hindi dates with weekday correction. Laptop audio: mic + energy VAD + push-to-talk + typed + AI persona. Twilio transport (`telephony.py`) ready.
+- Fixes found while testing: "Arif ko" matched the what-if rule ("if "); LLM weekday errors; actions repeated on goodbye turns; links pushed during hardship (now consent rule); Groq 8K TPM stalls (now switches model instantly); reminder rules now use the shop clock.
+- Tests: `calls_whatsapp_test.py` 37 checks ALL PASS (no LLM tokens); live, insights, privacy, smoke, demo_flow ALL PASS; web `tsc` clean. 12+ scripted LLM calls reviewed turn by turn (busy/free merchant, helpline, supplier, caterer, Arif negotiation, hardship, dispute, wrong person, safety baits, customer call-back, AI persona).
+- Known: khata OCR still misreads some names (e.g. "Aniruddh Khan"); Rahul corrects them on the review screen, or WhatsApp opens a new chat for the misread name. `evals.py` not re-run (LLM budget).
+
+## Completed (story, Len-Den, phone calls, 29 Nov)
+
+- Onboarding asks shop hours (open/close stepper); `shop.py` stores them, sets the Soundbox talk windows (hour before opening, 90 min after closing), `/api/prefs/hours`, merchant-call policy uses them.
+- Udhaar tab → **Len-Den** (Lena hai / Dena hai): manual udhaar (`/api/udhaar/add`, name matched to profiles) and bills (`/api/payables/add`, supplier = splittable), scan buttons for both, bills list with due dates.
+- Default demo story on reset (`story.py`): Munimji off; Shree Ganesh bill + khata page 1 (correct names) + Arif's 4-day-old unpaid link; one tap on Activate shows Thursday ₹11,408 (86%). `?mode=blank` for an empty merchant (tests use it). /demo has both reset buttons.
+- Voice: "aaj kitni bikri" now answers today's live sales; suggestions/advice answered by rules in ~60–90 ms.
+- WhatsApp page rebuilt: WhatsApp Web layout on desktop (icon rail, filter chips, grey headers, bubble tails, SVG ticks, day separators, wallpaper pattern, composer), app layout on phones (green header + tabs, one pane, back arrow, FAB), "typing…".
+- Phone calls: Expo `call.tsx` (full-screen ring + vibration, Answer/Decline, hands-free native mic with end-of-speech detection, transcript, End), `CallWatcher` in the root layout, Home buttons (helpline / "Mujhe call karo"), `/calls` "Ring on: laptop | Rahul's phone" with live mirroring; callbacks keep their channel.
+- Tests: `story_test.py` 18/18 (incl. a real audio turn through Whisper), `calls_whatsapp_test.py` 37/37, live/insights/privacy/smoke/demo_flow ALL PASS; mobile + web `tsc` clean. The phone call screen is type-checked but was not run on a real phone here.
+
 ## Next Up
 
 - Test on a real phone via Expo Go (LAN).

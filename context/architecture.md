@@ -21,6 +21,14 @@
 - `backend/app/` — FastAPI app, routes, websocket hub
 - `backend/app/mcp_server.py` — the MCP server (single source of tools)
 - `backend/app/services/` — forecast, diagnosis, policy, planner, ocr, voice, rag, llm
+- `backend/app/whatsapp.py` — simulated WhatsApp Business (`wa_chats`, `wa_messages`): seeded chats, link delivery + ticks, payment/thank-you, customer replies understood as promise / dispute / hardship / stop. `send()` is the only outbound channel (Cloud API adapter stub)
+- `backend/app/converse.py` — shared conversation brain: Groq JSON turns (120b → 20b on rate limit, token meter), safety filter, R8 amount check, natural dates/weekdays
+- `backend/app/dialog.py` — Bolo/Soundbox udhaar-link conversation (offer, questions about customers, "which two?", send on a clear yes)
+- `backend/app/calls.py` — voice calls (`calls`, `call_turns`): 7 kinds, policy before dialing, agenda from live data, bounded actions through the same tools, persona simulator, full turn log; `telephony.py` — Twilio transport for the same engine
+- `backend/app/story.py` — the default demo story loaded on reset (`mode=story`; `mode=blank` = empty merchant)
+- `backend/app/shop.py` — shop hours (onboarding/settings) → Soundbox talk windows, when Munimji may call Rahul
+- `mobile/src/app/call.tsx` — Munimji calls on Rahul's phone (full-screen ring, native mic, hands-free turns); root `CallWatcher` rings for `channel='phone'` calls
+- `backend/app/people.py` — customer/supplier/buyer profiles (`data/customers/profiles.json`), name matching, spoken-date parsing
 - `backend/app/live.py` — live shop day: ledger (`live_txns`), customer QR payments, udhaar reminders, presenter scenarios
 - `backend/app/insights.py` (`GET /api/insights`), `tips.py` (trilingual suggestions), `explain.py` (`GET /api/explain`: a screen read aloud) — merchant-facing insights, all deterministic
 - `backend/data_gen/` — synthetic data + documents generator, DB seeding

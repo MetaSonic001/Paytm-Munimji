@@ -17,6 +17,19 @@
   --success: #12a150;
   --success-bg: #e7f7ee;
   --device: #0d1420;
+  /* simulated WhatsApp chat (customer messaging) */
+  --wa-head: #008069;
+  --wa-bg: #efeae2;
+  --wa-out: #d9fdd3;
+  --wa-tick: #53bdeb;
+  --wa-pill: #fff5c4;
+  --wa-panel: #f0f2f5;
+  --wa-badge: #25d366;
+  --wa-meta: #667781;
+  --wa-dark: #075e54;
+  --wa-line: #e9edef;
+  --wa-hover: #f5f6f6;
+  --wa-sel: #f0f2f5;
 }
 
 @theme inline {
@@ -35,6 +48,18 @@
   --color-success: var(--success);
   --color-success-bg: var(--success-bg);
   --color-device: var(--device);
+  --color-wa-head: var(--wa-head);
+  --color-wa-bg: var(--wa-bg);
+  --color-wa-out: var(--wa-out);
+  --color-wa-tick: var(--wa-tick);
+  --color-wa-pill: var(--wa-pill);
+  --color-wa-panel: var(--wa-panel);
+  --color-wa-badge: var(--wa-badge);
+  --color-wa-meta: var(--wa-meta);
+  --color-wa-dark: var(--wa-dark);
+  --color-wa-line: var(--wa-line);
+  --color-wa-hover: var(--wa-hover);
+  --color-wa-sel: var(--wa-sel);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }

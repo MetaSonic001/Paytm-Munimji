@@ -1,0 +1,69 @@
+{
+  "source": "Synthetic WhatsApp Business history for Rahul General Stores (sandbox). Messages are written for the demo; names match the khata and profiles.json. 'd' = days before Sat 28 Nov 2026.",
+  "chats": [
+    {"id": "ramesh-patil", "name": "Ramesh Patil", "kind": "customer", "messages": [
+      ["in", "Rahul beta, 2 kilo atta aur 1 litre doodh bhej dena", 16, "08:05"],
+      ["out", "Ji uncle, Santosh 10 min mein le aayega", 16, "08:07"],
+      ["in", "Mahine ka saman likh lena, pension aate hi de dunga", 16, "08:20"],
+      ["out", "Koi baat nahi uncle 🙏", 16, "08:21"],
+      ["in", "Kal dukaan kitne baje khulegi? Diwali ki chhutti?", 3, "19:40"],
+      ["out", "8 baje se khuli hai uncle", 3, "19:45"]]},
+    {"id": "meena-shah", "name": "Meena Shah", "kind": "customer", "messages": [
+      ["in", "Bhaiya 1 Fortune oil, 2 kg toor dal, 1 Surf excel bhej do", 13, "11:12"],
+      ["out", "Bhej diya didi. ₹1,200 khate mein likha", 13, "11:40"],
+      ["in", "Thank you bhaiya 👍", 13, "11:41"],
+      ["in", "Paneer hai kya aaj?", 2, "17:02"],
+      ["out", "Haan didi, fresh aaya hai", 2, "17:05"]]},
+    {"id": "arif-khan", "name": "Arif Khan", "kind": "customer", "messages": [
+      ["in", "Rahul bhai auto garage mein hai, is hafte ka saman likh lo please", 12, "09:30"],
+      ["out", "Haan Arif bhai, tension mat lo", 12, "09:32"],
+      ["in", "Recharge bhi kar do 299 wala", 6, "21:10"],
+      ["out", "Ho gaya ✅", 6, "21:12"]]},
+    {"id": "priya-nair", "name": "Priya Nair", "kind": "customer", "messages": [
+      ["in", "Hi bhaiya, are you open till 11 tonight? Night shift 😴", 10, "20:15"],
+      ["out", "Till 10:30 today", 10, "20:16"],
+      ["in", "Ok coming in 10 min. Will pay next week, salary got delayed", 10, "20:18"],
+      ["out", "No problem 👍", 10, "20:20"]]},
+    {"id": "vikas-gupta", "name": "Vikas Gupta", "kind": "customer", "messages": [
+      ["in", "Rahul, 5 kilo cheeni aur 2 packet Parle-G dukan pe bhejna", 9, "10:00"],
+      ["out", "Bhej raha hoon Vikas bhai", 9, "10:03"],
+      ["in", "Pichhle hafte ka 600 cash diya tha yaad hai na?", 4, "18:30"],
+      ["out", "Dekhta hoon khata mein", 4, "18:55"]]},
+    {"id": "kavita-more", "name": "Kavita More", "kind": "customer", "messages": [
+      ["in", "Bhaiya 5 kilo chawal aur dal, paise thode din baad", 7, "12:10"],
+      ["out", "Theek hai didi", 7, "12:12"]]},
+    {"id": "deepak-joshi", "name": "Deepak Joshi", "kind": "customer", "messages": [
+      ["in", "Bhai 6 ande aur bread rakhna, shaam ko aaunga", 4, "13:05"],
+      ["out", "Rakh diya 👍", 4, "13:06"],
+      ["in", "Salary 1 tarikh ko, tab sab clear kar dunga", 4, "19:30"]]},
+    {"id": "anita-desai", "name": "Anita Desai", "kind": "customer", "messages": [
+      ["in", "Rahul, doodh aur kele bhej do please. Beta Sunday ko aayega", 3, "09:15"],
+      ["out", "Ji aunty, abhi bhejta hoon", 3, "09:16"]]},
+    {"id": "sunil-jadhav", "name": "Sunil Bhau (cousin)", "kind": "family", "messages": [
+      ["in", "Bhau Sunday ko ghar pe party hai, aana", 14, "22:10"],
+      ["out", "Pakka aata hoon 😄", 14, "22:12"],
+      ["in", "Snacks ka hisaab baad mein karte hain 😂", 14, "22:13"]]},
+    {"id": "shree-ganesh", "name": "Shree Ganesh Distributors", "kind": "supplier", "messages": [
+      ["in", "Rahul ji is hafte ka order list bhej dijiye", 2, "10:30"],
+      ["out", "Bhej di Prakash bhai. Thursday tak delivery?", 2, "11:00"],
+      ["in", "Haan ji, bill ₹28,214 hai, 7 din ka credit as usual", 1, "16:40"]]},
+    {"id": "om-sai-dairy", "name": "Om Sai Dairy (Raju)", "kind": "supplier", "messages": [
+      ["in", "Kal se 10 litre extra doodh chahiye kya? Shaadi ka season hai", 3, "06:10"],
+      ["out", "Haan Raju bhai, 10 litre extra", 3, "06:30"],
+      ["in", "Theek. 2 tarikh ko hisaab ₹8,990", 1, "06:15"]]},
+    {"id": "family", "name": "Ghar 🏠", "kind": "group", "messages": [
+      ["in", "Mummy: Beta khana kha liya?", 1, "14:02"],
+      ["out", "Haan mummy", 1, "14:30"],
+      ["in", "Neha: Papa aaj jaldi aana, PTM hai school mein", 0, "07:45"]]},
+    {"id": "kirana-group", "name": "Borivali Kirana Vyapari", "kind": "group", "messages": [
+      ["in", "Jain ji: Kal se Amul ka rate ₹2 badh raha hai", 2, "19:20"],
+      ["in", "Patel bhai: Barish ka alert hai Monday ko, stock dhyan se", 1, "21:05"],
+      ["in", "Shinde: 🙏🙏", 1, "21:07"]]},
+    {"id": "santosh", "name": "Santosh (helper)", "kind": "staff", "messages": [
+      ["in", "Bhaiya aaj 10 minute late aaunga, bus nahi mili", 0, "07:55"],
+      ["out", "Theek hai", 0, "07:58"]]},
+    {"id": "kulkarni", "name": "Kulkarni Uncle (landlord)", "kind": "landlord", "messages": [
+      ["in", "Rahul, December ka kiraya 1 tarikh ko yaad rakhna 🙂", 1, "18:00"],
+      ["out", "Ji uncle, yaad hai", 1, "18:10"]]}
+  ]
+}

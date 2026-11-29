@@ -66,8 +66,28 @@ export const api = {
   health: () => req<any>('/api/health'),
   merchant: () => req<any>('/api/merchant'),
   forecast: () => req<Forecast>('/api/forecast'),
-  onboard: (lang: string, consent_aa: boolean, sb?: { soundbox: boolean; preset: string; answers: string; payment_updates: string }) =>
-    req<any>('/api/onboard', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ lang, consent_aa, ...(sb || {}) }) }),
+  onboard: (lang: string, consent_aa: boolean, sb?: { soundbox: boolean; preset: string; answers: string; payment_updates: string },
+    hours?: { open_time: string; close_time: string }) =>
+    req<any>('/api/onboard', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ lang, consent_aa, ...(sb || {}), ...(hours || {}) }) }),
+  setHours: (open_time: string, close_time: string) =>
+    req<any>('/api/prefs/hours', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ open_time, close_time }) }),
+  addUdhaar: (customer: string, amount: number) =>
+    req<any>('/api/udhaar/add', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ customer, amount }) }),
+  addBill: (payee: string, amount: number, due_date: string, kind = 'supplier') =>
+    req<any>('/api/payables/add', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ payee, amount, due_date, kind }) }),
+  callTurn: (id: number, uri: string) => {
+    const fd = new FormData();
+    fd.append('lang', 'hi');
+    fd.append('file', { uri, name: 'turn.m4a', type: 'audio/m4a' } as any);
+    return req<any>(`/api/calls/${id}/turn`, { method: 'POST', body: fd });
+  },
+  callStart: (id: number) => req<any>(`/api/calls/${id}/start`, { method: 'POST' }),
+  callEnd: (id: number) => req<any>(`/api/calls/${id}/end?why=hung%20up`, { method: 'POST' }),
+  callDecline: (id: number) => req<any>(`/api/calls/${id}/decline`, { method: 'POST' }),
+  callSay: (id: number, text: string) =>
+    req<any>(`/api/calls/${id}/say`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }) }),
+  callRahul: (kind = 'merchant_checkin') =>
+    req<any>('/api/calls', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind, channel: 'phone' }) }),
   prefs: () => req<any>('/api/prefs'),
   setPrefs: (p: { soundbox: boolean; preset: string; answers: string; payment_updates: string }) =>
     req<any>('/api/prefs', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(p) }),

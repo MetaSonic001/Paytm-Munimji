@@ -42,7 +42,7 @@ function SectionHead({ title, sub, action, onPress }: { title: string; sub?: str
 
 export default function Home() {
   const insets = useSafeAreaInsets();
-  const { forecast, merchant, udhaar, activated, loading, error, refresh, payments, prefs, notes, insights } = useStore();
+  const { forecast, merchant, udhaar, activated, loading, error, refresh, payments, prefs, notes, insights, setToast } = useStore();
   const { t, lang } = useT();
   const [briefLoading, setBriefLoading] = useState(false);
   const p = merchant?.profile;
@@ -173,6 +173,22 @@ export default function Home() {
             <Action locked={!activated} icon="sunny" label={t('a_brief')} sub={two ? en('a_brief') : undefined} busy={briefLoading} onPress={() => (activated ? playBriefing() : router.push('/onboard'))} />
           </Row>
         </Card>
+
+        {activated ? (
+          <Card style={{ paddingVertical: 12 }}>
+            <Row style={{ gap: 8 }}>
+              <Btn title="Munimji ko call karein" icon="call" kind="secondary" style={{ flex: 1, height: 44 }} onPress={async () => {
+                try { const c = await api.callRahul('merchant_inbound'); router.push({ pathname: '/call', params: { id: String(c.id), inbound: '1' } }); }
+                catch (e: any) { setToast({ title: 'Munimji', body: e.message, tone: 'warn' }); }
+              }} />
+              <Btn title="Mujhe call karo" icon="call-outline" kind="ghost" style={{ flex: 1, height: 44 }} onPress={async () => {
+                try { const c = await api.callRahul('merchant_checkin'); if (c.status === 'blocked') setToast({ title: 'Munimji', body: (c.policy?.checks || []).filter((x: any) => !x.ok).map((x: any) => x.detail).join('; '), tone: 'warn' }); }
+                catch (e: any) { setToast({ title: 'Munimji', body: e.message, tone: 'warn' }); }
+              }} />
+            </Row>
+            <Sub style={{ marginTop: 6, fontSize: 11, textAlign: 'center' }}>Helpline works from any phone · Munimji also calls you for the weekly hisaab</Sub>
+          </Card>
+        ) : null}
 
         {activated && cov ? (
           <Card>

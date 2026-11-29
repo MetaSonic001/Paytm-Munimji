@@ -1,7 +1,7 @@
 "use client";
 import QRCode from "qrcode";
 import { useEffect, useRef, useState } from "react";
-import { abs, API, get, inr, post, useEvents, Wordmark } from "@/lib/api";
+import { abs, API, get, inr, post, useEvents, webUrl, Wordmark } from "@/lib/api";
 
 type Line = { text: string; who: "soundbox" | "munimji"; at: string };
 
@@ -51,7 +51,7 @@ export default function Soundbox() {
       const sent = ev.events.find((e: any) => e.type === "links_sent")?.payload?.sent ?? [];
       const paid = new Set(ev.events.filter((e: any) => e.type === "payment_received").map((e: any) => e.payload.link_id));
       const next = sent.find((s: any) => !paid.has(s.link_id));
-      if (next) setQr({ url: next.url, img: await QRCode.toDataURL(next.url, { margin: 1, width: 360 }), customer: next.customer, amount: next.amount });
+      if (next) setQr({ url: webUrl(next.url), img: await QRCode.toDataURL(webUrl(next.url), { margin: 1, width: 360 }), customer: next.customer, amount: next.amount });
       else setQr(null);
     } catch {}
   };
@@ -60,7 +60,7 @@ export default function Soundbox() {
   const loadShop = async () => {
     try {
       const s = await get("/api/live/shop");
-      setShopQr({ url: s.qr_url, img: await QRCode.toDataURL(s.qr_url, { margin: 1, width: 360 }) });
+      setShopQr({ url: webUrl(s.qr_url), img: await QRCode.toDataURL(webUrl(s.qr_url), { margin: 1, width: 360 }) });
       const t = await get("/api/live/today");
       setCount(t.txns.filter((x: any) => x.channel === "paytm" && x.direction === "in").length);
     } catch {}

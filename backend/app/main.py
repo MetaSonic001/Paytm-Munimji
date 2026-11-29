@@ -72,6 +72,13 @@ def _warm():
 @contextlib.asynccontextmanager
 async def lifespan(app: FastAPI):
     db.init_schema()
+    try:
+        from . import whatsapp
+        whatsapp.ensure_seeded()
+    except Exception as e:
+        print("WhatsApp seed skipped:", e)
+    if not db.q1("SELECT 1 AS x FROM daily_flows WHERE merchant_id=%s LIMIT 1", (M,)):
+        print(f"\n*** WARNING: database has no data for {M}. Run `python -m data_gen.seed` in backend/ first. ***\n", flush=True)
     events.set_loop(asyncio.get_running_loop())
     threading.Thread(target=_warm, daemon=True).start()
     async with mcp.session_manager.run():
@@ -87,6 +94,13 @@ from .explain import router as explain_router  # noqa: E402
 app.include_router(explain_router)
 from .live import router as live_router  # noqa: E402
 app.include_router(live_router)
+from .whatsapp import router as wa_router  # noqa: E402
+app.include_router(wa_router)
+from .calls import router as calls_router  # noqa: E402
+app.include_router(calls_router)
+from .telephony import router as telephony_router  # noqa: E402
+app.include_router(telephony_router)
+from . import dialog  # noqa: E402
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 app.mount("/static", StaticFiles(directory=str(config.STATIC)), name="static")
 
@@ -138,6 +152,8 @@ class Onboard(BaseModel):
     preset: str = "shop_closed"           # when the Soundbox may speak money details: shop_closed | anytime | never
     answers: str = "phone"                # wake-word questions outside those times: phone | aloud
     payment_updates: str = "amount_only"  # after udhaar is paid: amount_only | detail
+    open_time: str = "08:00"              # shop opening time (HH:MM), set by the merchant at onboarding
+    close_time: str = "22:00"             # shop closing time
 
 
 class Prefs(BaseModel):
@@ -153,9 +169,16 @@ def onboard(b: Onboard):
     from datetime import datetime
     cons = {"paytm": True, "aa_bank": b.consent_aa, "purpose": "Cash-flow forecast & offers", "valid_days": 180,
             "granted_at": time.strftime("%Y-%m-%d %H:%M"), "last_sync": datetime.now().isoformat(timespec="seconds")}
+    from . import shop
+    try:
+        hrs = shop.set_hours(b.open_time, b.close_time)
+    except ValueError as e:
+        raise HTTPException(422, str(e))
     db.ex("UPDATE state SET activated=true, lang=%s, consents=%s WHERE merchant_id=%s", (b.lang, db.jdump(cons), M))
-    pv = privacy.save(M, {"channels": {"app": True, "soundbox": b.soundbox},
-                          "soundbox": {"preset": b.preset, "answers": b.answers, "payment_updates": b.payment_updates, "speak_until": None}})
+    sbp = {"preset": b.preset, "answers": b.answers, "payment_updates": b.payment_updates, "speak_until": None}
+    if b.preset == "shop_closed":
+        sbp["talk_times"] = shop.talk_windows(hrs)     # Munimji time = before opening / after closing, from his own hours
+    pv = privacy.save(M, {"channels": {"app": True, "soundbox": b.soundbox}, "soundbox": sbp})
     events.emit("prefs_updated", pv, M)
     after = forecast.coverage(M)
     events.trace("consent: Account Aggregator (bank)", {"purpose": cons["purpose"], "valid_days": 180}, via="aa")
@@ -165,7 +188,28 @@ def onboard(b: Onboard):
 
 @app.get("/api/prefs")
 def get_prefs():
-    return privacy.status(M)
+    from . import shop
+    return {**privacy.status(M), "shop_hours": shop.hours(M)}
+
+
+class Hours(BaseModel):
+    open_time: str
+    close_time: str
+
+
+@app.post("/api/prefs/hours")
+def set_hours(b: Hours):
+    """Shop opening / closing time (settings). Moves the Soundbox 'Munimji time' windows with it."""
+    from . import shop
+    try:
+        hrs = shop.set_hours(b.open_time, b.close_time)
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+    pv = privacy.get(M)
+    if pv["soundbox"].get("preset") == "shop_closed":
+        privacy.save(M, {"soundbox": {"talk_times": shop.talk_windows(hrs)}})
+    events.emit("prefs_updated", privacy.status(M), M)
+    return {**privacy.status(M), "shop_hours": hrs}
 
 
 @app.post("/api/prefs")
@@ -177,7 +221,9 @@ def set_prefs(b: Prefs):
         if getattr(b, k) is not None:
             upd["soundbox"][k] = getattr(b, k)
     if b.preset:
-        upd["soundbox"]["talk_times"] = privacy.PRESETS.get(b.preset, privacy.PRESETS["shop_closed"])
+        from . import shop
+        upd["soundbox"]["talk_times"] = (shop.talk_windows(shop.hours(M)) if b.preset == "shop_closed"
+                                         else privacy.PRESETS.get(b.preset, privacy.PRESETS["shop_closed"]))
     st = privacy.save(M, upd)
     events.emit("prefs_updated", st, M)
     return st
@@ -242,6 +288,55 @@ def udhaar():
 @app.get("/api/payables")
 def payables():
     return tools.get_payables(M)
+
+
+class NewUdhaar(BaseModel):
+    customer: str
+    amount: float
+    given_date: str | None = None
+    customer_local: str | None = None
+
+
+@app.post("/api/udhaar/add")
+def add_udhaar(b: NewUdhaar):
+    """Len-Den: write one udhaar entry by hand (same as a khata line)."""
+    if not tools.is_active(M):
+        raise HTTPException(409, "Activate Munimji first")
+    if b.amount <= 0 or not b.customer.strip():
+        raise HTTPException(422, "name and amount needed")
+    from . import people
+    p = people.find(b.customer.strip()) or {}
+    name = p.get("name") if p.get("type") == "customer" else b.customer.strip().title()
+    db.ex("INSERT INTO udhaar(merchant_id,customer,customer_local,phone,amount,given_date,source) VALUES(%s,%s,%s,%s,%s,%s,'manual')",
+          (M, name, b.customer_local or p.get("name_local"), p.get("phone"), b.amount, b.given_date or str(config.DEMO_TODAY)))
+    events.emit("forecast_updated", {"reason": f"udhaar added: {name}"}, M)
+    return {"ok": True, "customer": name, "udhaar": tools.get_udhaar(M)}
+
+
+class NewBill(BaseModel):
+    payee: str
+    amount: float
+    due_date: str
+    kind: str = "supplier"
+    flexible: bool | None = None          # default: supplier bills can be split, rent/salary/utility can't
+
+
+@app.post("/api/payables/add")
+def add_bill(b: NewBill):
+    """Len-Den: a supplier bill / rent / any payment due, typed by hand (same as scanning a bill)."""
+    if not tools.is_active(M):
+        raise HTTPException(409, "Activate Munimji first")
+    if b.amount <= 0 or not b.payee.strip():
+        raise HTTPException(422, "payee and amount needed")
+    try:
+        date.fromisoformat(b.due_date)
+    except ValueError:
+        raise HTTPException(422, "due_date must be YYYY-MM-DD")
+    db.ex("INSERT INTO payables(merchant_id,payee,kind,amount,due_date,flexible,source) VALUES(%s,%s,%s,%s,%s,%s,'manual')",
+          (M, b.payee.strip(), b.kind, b.amount, b.due_date, b.kind == "supplier" if b.flexible is None else b.flexible))
+    forecast._cache.clear()
+    events.emit("forecast_updated", {"reason": f"bill added: {b.payee}"}, M)
+    return {"ok": True, "payables": tools.get_payables(M), "forecast": forecast.cash_forecast(M)}
 
 
 # ---------------- plan (LangGraph loop) ----------------
@@ -418,6 +513,7 @@ async def _answer(english: str, lang: str, timings: dict, ti: dict | None = None
 
 
 WAKE_WINDOW: dict[str, float] = {}
+OFFER_AFTER = {"ask_udhaar", "ask_shortfall", "ask_plan", "briefing", "ask_advice", "what_if"}
 GREET = {"hi": "जी, बोलिए? मैं सुन रहा हूँ।", "mr": "जी, बोला? मी ऐकतोय.", "en": "Yes, tell me. I'm listening."}
 
 
@@ -449,8 +545,18 @@ async def respond(text: str, lang_hint: str, timings: dict, device: str | None =
     elif (g := intent.guard(q)):
         res = {**intent.guarded_reply(g, lang), "route": "guard"}
         events.trace("guard: blocked", {"kind": g, "text": q[:60]}, via="policy")
+    elif dialog.active() and dialog.wants(q) and (dl := await run_in_threadpool(dialog.handle, q, lang)):
+        res = {**dl, "route": "dialog"}        # multi-turn: 'sirf Ramesh aur Arif ko', 'Arif kaun hai?', 'kis kis ko?'
+    elif intent.route(q) == "send_reminder" and (dl := await run_in_threadpool(dialog.start_from_request, q, lang)):
+        res = {**dl, "route": "dialog"}
     elif (it := intent.route(q)):
         res = {**(await run_in_threadpool(intent.answer, it, q, lang)), "route": "rules"}
+        if it in OFFER_AFTER and (off := await run_in_threadpool(dialog.offer_line, lang, it == "ask_udhaar")):
+            res["reply"] = f"{res['reply']} {off[0]}"
+            res["reply_en"] = f"{res.get('reply_en', '')} {off[1]}"
+            res["offer"] = "udhaar_links"
+    elif (dl := await run_in_threadpool(dialog.about, q, lang)):
+        res = {**dl, "route": "dialog"}        # 'Arif kaun hai, kahan rehta hai?' — answered from the khata + profiles
     elif not config.has_groq():
         res = {**intent.guarded_reply("off_topic", lang), "route": "guard"}
     else:
@@ -459,10 +565,18 @@ async def respond(text: str, lang_hint: str, timings: dict, device: str | None =
         timings["translate_in_ms"] = ti.get("ms")
         lang = ti.get("lang") if ti.get("lang") in voice.VOICES else lang
         en_q = ti.get("english") or q
+        it2 = intent.route(en_q)
         if (g2 := intent.guard(en_q)):
             res = {**intent.guarded_reply(g2, lang), "route": "guard"}
-        elif (it2 := intent.route(en_q)):
+        elif it2 == "send_reminder":
+            res = {**(await run_in_threadpool(dialog.start_from_request, q, lang) or
+                      await run_in_threadpool(intent.answer, it2, en_q, lang)), "route": "dialog"}
+        elif it2:
             res = {**(await run_in_threadpool(intent.answer, it2, en_q, lang)), "route": "rules+norm"}
+            if it2 in OFFER_AFTER and (off := await run_in_threadpool(dialog.offer_line, lang, it2 == "ask_udhaar")):
+                res["reply"] = f"{res['reply']} {off[0]}"
+                res["reply_en"] = f"{res.get('reply_en', '')} {off[1]}"
+                res["offer"] = "udhaar_links"
         elif not (intent.ON_TOPIC.search(q) or intent.ON_TOPIC.search(en_q)):
             res = {**intent.guarded_reply("off_topic", lang), "route": "guard"}
         else:
@@ -725,14 +839,21 @@ def demo_stale(hours: int = 50):
 
 
 @app.post("/api/demo/reset")
-def reset():
+def reset(mode: str = "story"):
+    """mode=story (default): the ready demo story (bill + khata page 1 + Arif's unpaid link, Munimji not yet on).
+    mode=blank: a brand-new merchant with nothing recorded (tests, or a from-scratch demo)."""
     from data_gen.seed import reset_demo
     from .live import seed_morning
     reset_demo()
     forecast._cache.clear()
     seed_morning()          # sales already received this morning (8:00-10:30), a realistic live ledger
-    events.emit("demo_reset", {})
-    return {"ok": True}
+    story = None
+    if mode != "blank":
+        from . import story as story_mod
+        story = story_mod.load()
+        forecast._cache.clear()
+    events.emit("demo_reset", {"mode": mode})
+    return {"ok": True, "mode": mode, "story": story}
 
 
 # ---------------- realtime ----------------

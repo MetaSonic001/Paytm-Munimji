@@ -2,7 +2,7 @@
 /** Presenter control: trigger real-world events during the demo and watch money, the forecast and the ledger move live. */
 import QRCode from "qrcode";
 import { useEffect, useState } from "react";
-import { get, inr, post, useEvents, Wordmark } from "@/lib/api";
+import { get, inr, post, useEvents, webUrl, Wordmark } from "@/lib/api";
 
 type Sc = { id: string; title: string; detail: string; say: string; needs?: string };
 const ACTS: { name: string; hint: string; items: Sc[] }[] = [
@@ -49,7 +49,7 @@ export default function Demo() {
     .then(([a, b, c]) => { setF(a); setToday(b); setM(c); }).catch(() => {});
   useEffect(() => {
     load();
-    get("/api/live/shop").then(async (s) => setQr({ url: s.qr_url, img: await QRCode.toDataURL(s.qr_url, { margin: 1, width: 280 }) })).catch(() => {});
+    get("/api/live/shop").then(async (s) => setQr({ url: webUrl(s.qr_url), img: await QRCode.toDataURL(webUrl(s.qr_url), { margin: 1, width: 280 }) })).catch(() => {});
   }, []);
   useEvents((e) => {
     if (["txn", "forecast_updated", "payment_received", "demo_reset", "activated", "connected", "links_sent"].includes(e.type)) load();
@@ -62,7 +62,7 @@ export default function Demo() {
     catch (e: any) { setLog((l) => [`⚠ ${String(e.message).slice(0, 140)}`, ...l].slice(0, 6)); }
     finally { setBusy(null); load(); }
   };
-  const reset = async () => { if (confirm("Reset Rahul to a brand-new merchant?")) { await post("/api/demo/reset"); setLog([]); load(); } };
+  const reset = async (mode: "story" | "blank" = "story") => { if (confirm(mode === "story" ? "Reset to the demo story? (Munimji off; Shree Ganesh bill + khata page 1 recorded; Arif's link unpaid for 4 days)" : "Reset Rahul to a brand-new merchant with nothing recorded?")) { await post(`/api/demo/reset?mode=${mode}`); setLog([]); load(); } };
 
   const sf = f?.shortfall;
   const active = !!m?.profile?.activated;
@@ -74,7 +74,10 @@ export default function Demo() {
           <div className="flex gap-2">
             <a href="/soundbox" target="_blank" className="rounded-lg border border-line bg-white px-3 py-2 text-sm font-bold text-navy">Open Soundbox</a>
             <a href="/console" target="_blank" className="rounded-lg border border-line bg-white px-3 py-2 text-sm font-bold text-navy">Open console</a>
-            <button onClick={reset} className="rounded-lg bg-white px-3 py-2 text-sm font-bold text-danger ring-1 ring-danger/30">Reset demo</button>
+            <a href="/chats" target="_blank" className="rounded-lg border border-line bg-white px-3 py-2 text-sm font-bold text-navy">💬 WhatsApp</a>
+            <a href="/calls" target="_blank" className="rounded-lg border border-line bg-white px-3 py-2 text-sm font-bold text-navy">📞 Calls</a>
+            <button onClick={() => reset("story")} className="rounded-lg bg-white px-3 py-2 text-sm font-bold text-danger ring-1 ring-danger/30">Reset: demo story</button>
+            <button onClick={() => reset("blank")} className="rounded-lg bg-white px-3 py-2 text-sm font-bold text-muted ring-1 ring-line">Reset: blank</button>
           </div>
         </div>
 

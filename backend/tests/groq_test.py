@@ -12,7 +12,7 @@ VOICE = Path(__file__).resolve().parents[2] / "data" / "voice"
 
 
 def main():
-    c.post("/api/demo/reset")
+    c.post("/api/demo/reset?mode=blank")
     c.post("/api/onboard", json={"lang": "hi", "consent_aa": True})
     b = c.post("/api/scan/sample", json={"kind": "bill", "name": "bill_shree_ganesh_handwritten"}).json()
     print("BILL", b["method"], b["ocr_ms"], b["structure_ms"], b["data"])

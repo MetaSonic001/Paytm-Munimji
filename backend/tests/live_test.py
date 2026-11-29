@@ -30,7 +30,7 @@ def gap():
 
 
 def setup(bill=True, khata=True):
-    c.post("/api/demo/reset")
+    c.post("/api/demo/reset?mode=blank")
     c.post("/api/onboard", json={"lang": "hi", "consent_aa": True})
     for kind, name, on in [("bill", "bill_shree_ganesh_handwritten", bill), ("khata", "khata_rahul_nov2026", khata)]:
         if on:
@@ -38,7 +38,7 @@ def setup(bill=True, khata=True):
             c.post("/api/scan/confirm", json={"kind": kind, "data": r["data"]})
 
 
-c.post("/api/demo/reset")
+c.post("/api/demo/reset?mode=blank")
 t0 = c.get("/api/live/today").json()
 check("reset seeds this morning's sales (Paytm QR visible before activation)", t0["count"] > 0 and t0["by_channel"]["other"] is None,
       f"₹{t0['sales']} from {t0['count']} payments")
@@ -92,6 +92,6 @@ c.post("/api/scenario/rush")
 time.sleep(23)
 t2 = c.get("/api/live/today").json()
 check("morning rush: 8 more Paytm QR payments", t2["count"] == t["count"] + 8)
-c.post("/api/demo/reset")
+c.post("/api/demo/reset?mode=blank")
 print("ALL PASS" if not fails else f"{fails} FAILED")
 sys.exit(1 if fails else 0)

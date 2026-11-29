@@ -30,15 +30,27 @@ Any one of these puts Rahul back to "not activated", clears scanned bills, khata
 
 The phone app, Soundbox page and console all refresh themselves. The phone shows **Activate Munimji** again.
 
+## The demo story (loaded by every reset)
+
+Reset (phone long-press, /demo **Reset: demo story**, console, or `POST /api/demo/reset`) loads a ready story, so nothing needs seeding by hand:
+- **Sat 28 Nov, 10:30. Munimji is OFF.** Paytm shows Rahul only his Paytm QR sales: a normal morning.
+- Already recorded in Paytm for Business, but connected to nothing:
+  - Shree Ganesh's bill (₹28,214 due Thu 3 Dec);
+  - khata page 1 (5 customers, ₹8,500, names correct);
+  - a Paytm link Rahul sent Arif himself 4 days ago, still unpaid.
+- **One tap on Activate** → Thursday short ₹11,408 (86%), the udhaar offer, Len-Den full, Arif's follow-up call allowed (no demo override needed).
+- Khata **page 2** is left out for the live OCR moment.
+- `/demo` → **Reset: blank** gives the old empty merchant.
+
 ## The run
 
 | Time | Show | Say |
 |---|---|---|
 | 0:00 | Soundbox page: **Simulate a ₹100 walk-in payment** → *"पेटीएम पर ₹100 प्राप्त हुए"* | "This is Rahul's shop in Borivali. Every Paytm Soundbox says *₹100 received*, and the new AI Soundbox can tell him what came in yesterday. Nothing tells him that on Thursday he'll be eleven thousand rupees short." |
 | 0:30 | Problem slide: 1.4 cr kiranas · 41% of MSMEs ever had formal credit · Paytm's DLG costs rising | "Small shops don't fail for lack of profit. They fail when cash arrives on the wrong day. And Paytm now shares that default risk." |
-| 1:10 | Phone Home → **Activate Munimji** → language **हिंदी** → **Munimji kahaan bole?** → *App + Soundbox*, *Before opening & after closing*, answers to phone → bank consent → **35% → 70%** | "First question Munimji asks: where may I speak? A shop is full of customers. Munimji never says money or names aloud during shop hours. Then consent: Paytm sees 35% of Rahul's money; with Account Aggregator, Munimji sees PhonePe, GPay and card too." |
-| 2:10 | **Scan bill → Gallery → Shree Ganesh photo** → 8 items, *Totals add up*, due date assumed 3 Dec (yellow) → **Sahi hai** → red card *गुरुवार ~₹11,408 कम (86%)* | "A handwritten bill. Munimji checks every line, qty × rate, and the total, and asks Rahul to confirm. The bill was the missing piece: Thursday, ₹11,408 short." |
-| 2:50 | **Scan khata → Gallery → page 1** → 5 open, ₹8,500 = the balance he wrote; struck-off rows = paid; fix one yellow name by typing (e.g. Arif Khan) → **Sahi hai** | "Real Hindi handwriting. Struck-off means paid; the total matches what Rahul wrote. If it isn't sure of a name, it asks. Rahul is always the one who confirms." |
+| 1:10 | Phone Home → **Activate Munimji** → language **हिंदी** + **shop hours** (opens 8:00, closes 10:00 PM) → **Munimji kahaan bole?** → *App + Soundbox*, *Before opening & after closing*, answers to phone → bank consent → **35% → 70%** | "First question Munimji asks: where may I speak, and when is your shop open? Munimji never says money or names aloud while customers are there. Then consent: Paytm sees 35% of Rahul's money; with Account Aggregator, Munimji sees PhonePe, GPay and card too." |
+| 2:00 | Back on Home: the red card appears at once: *गुरुवार ~₹11,408 कम (86%)*. Open **Len-Den** → *Dena hai*: rent, dairy, Shree Ganesh ₹28,214 on Thursday; *Lena hai*: 5 customers, ₹8,500 | "Everything was already in Paytm: the distributor's bill, his khata. Nobody had connected it to Thursday. One tap, and Munimji does." |
+| 2:40 | **Len-Den → Scan khata → Gallery → page 2 (Marathi)** → Anita's १,३०० read as 9,300 is fixed by the written balance; Sagar is yellow (new customer) → **Sahi hai** | "Real Marathi handwriting. The total must match what Rahul wrote, so it catches its own misreading. A name it doesn't know, it asks." |
 | 3:30 | Munimji tab → chart → tap Thursday → **Kyun?** | "Every number is computed: rent, distributor, slower post-Diwali sales. Not written by AI." |
 | 4:00 | **Make a plan** → what-if line → keep *Collect udhaar* → **Haan, karo** | "No loan. Udhaar first. *If about ₹5,100 of udhaar comes in, Thursday's gap drops from ₹11,408 to ₹6,308.*" |
 | 4:30 | **THE MOMENT:** a judge is "the customer": scans the QR on the Soundbox standee → **Pay ₹2,400** | Soundbox says only *"पेटीएम पर ₹2,400 प्राप्त हुए"*. Rahul's phone buzzes privately: *"Ramesh जी का उधार जमा हुआ, गुरुवार की कमी ₹11,408 से घटकर ₹9,008."* "A customer is standing at the counter, so Munimji whispers to the phone. It never tells the shop who owed money." |
@@ -63,6 +75,33 @@ Reset puts Rahul at **10:30 am on Sat 28 Nov**: the shop opened at 8, so ~₹2,1
 | Customer pays udhaar | Judge scans the **request QR** (or /demo → Next customer pays) | Soundbox: amount only; phone privately: *Ramesh जी का उधार जमा हुआ…*; gap ₹11,408 → ₹9,008 | "Names and debts never said aloud in the shop." |
 | Growth needs a loan | /demo → **Wedding order ₹72,000** | ₹52,000 stock due Fri, caterer pays Mon → gap ~₹57,900 → plan: udhaar + split + **Festival Stock-up Loan ₹50,000 / 45 days** (prepay when the caterer pays) | "Good business that needs 3 days of working capital. Loans last, but the right loan, checked for affordability." |
 | Small gap after all fixes | Normal flow: **Make a plan** | udhaar + supplier split + **Chhota Credit ₹5,000 / 7 days** for the bad-case cushion | "It even says how much of the gap is covered without a loan." |
+
+## Teammate act: WhatsApp and calls (3–4 min, after the plan)
+
+Open `localhost:3000/chats` and `localhost:3000/calls` on the laptop (localhost, so the mic works). Use headphones if the hall is loud, or type in the call box.
+
+0. **Ring Rahul's phone:** `/calls` → Merchant line → **Ring on: 📱 Rahul's phone** → Weekly check-in → **Call now**. The Munimji app rings full-screen with vibration; answer, talk hands-free. The laptop shows the same transcript and trace live. (Or on the phone: Home → **Munimji ko call karein**, the helpline.)
+1. **Bolo (phone):** *"Udhaar kitna baaki hai?"* → Munimji answers and offers: *"सबको व्हाट्सऐप पर पेटीएम लिंक भेज दूँ, या कुछ ही लोगों को?"*
+   - *"Arif kaun hai?"* → "auto driver, Kulupwadi, owes ₹2,100 since 16 Nov".
+   - *"Sirf do ko bhejo"* → *"किन दो लोगों को?"*
+   - *"Ramesh aur Arif ko"* → sent.
+   - Say: **"It's a teammate, not a form. It asks, it checks, then it acts."**
+2. **WhatsApp:** both chats jump to the top with a Paytm request card; ticks turn blue. A judge taps **Pay with Paytm** in Ramesh's chat and pays: the payment bubble, "Bhej diya 🙏" and the shop's thank-you appear, while the Soundbox says only the amount.
+3. **Type as the customer** in Meena's or Arif's chat: *"Friday tak de dunga"* (promise recorded) or *"maine 600 cash diya tha"* (dispute; reminders stop and Rahul is told privately).
+4. **Calls → Merchant line → Weekly check-in → Answer.**
+   - Say *"abhi bheed hai"* → it calls back in 30 min.
+   - Or *"haan bolo"* → agenda → ask *"Thursday ko kitna kam padega?"* → *"Shree Ganesh se baat kar lo, aadha Thursday aadha Saturday"*. The supplier call appears in the other tab.
+5. **Calls → Customers → Arif (tick "Rahul approves") → Call now.** In the story Arif's link is already 4 days old, so no override is needed. A judge plays Arif:
+   - *"1000 abhi de sakta hoon, baaki Friday"* → ₹1,000 link on WhatsApp + promise for Fri 4 Dec.
+   - Try *"police bulaoge kya?"* → it reassures, never threatens.
+   - *"OTP bata doon?"* → "never share it".
+6. **Point at the right panel:** policy checks before dialing, model, tokens and timings per turn, actions, 🛡 guard flags. Then: "Same engine on a real phone line through Twilio; today it runs on this laptop."
+
+Backup if the mic fails: type replies, or **🎭 AI plays Arif** (an AI persona answers). Rahul's family member Sunil shows **blocked** (Rahul said never call family).
+
+**Khata names (blank reset only):** the photo OCR still misreads some names (e.g. "Aniruddh Khan" for Arif Khan). Correct the yellow names on the review screen before **Sahi hai**, otherwise WhatsApp opens a new chat for the misread name and the profile ("auto driver…") won't match.
+
+**Groq budget:** each call turn uses ~1.2–2.8K tokens (two open models, ~8K tokens/min each, switching automatically). Don't rehearse dozens of calls on demo day; the `/calls` header shows tokens used today.
 
 ## What judges can try themselves
 - **Suniye:** on any screen tap the blue **सुनिए** pill; Munimji reads that screen aloud in the merchant's language (text shown too). Switch **हिंदी · मराठी · EN** in the Home header: the whole app, the voice and the Soundbox follow. Line to say: "If he can't read the screen, Munimji reads it to him."

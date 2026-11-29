@@ -8,6 +8,8 @@ It lives on the Paytm Soundbox and in the Paytm for Business app. With the merch
 
 In finance terms it is **agentic working capital management (WCM)** for micro-merchants: forecast the liquidity gap, then close it through receivables collection, payables re-timing and, last, cash-flow-based credit within debt-service limits. Docs use these terms with plain meanings (glossary in README §13).
 
+Munimji also works as a teammate: it offers and sends udhaar links in conversation, shows them on a simulated WhatsApp (`/chats`), and makes and takes guarded voice calls (`/calls`) with Rahul, his customers, suppliers and bulk buyers.
+
 Origin: our first idea (an early-warning tool for Paytm's risk team) only saw Paytm's slice of the money and acted *on* the merchant. Munimji is the improved version: merchant-first, consent-based, whole-money view.
 
 ## Goals

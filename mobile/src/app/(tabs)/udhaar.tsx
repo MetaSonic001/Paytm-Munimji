@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React from 'react';
-import { Alert, Platform, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { Alert, Platform, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
 import { api } from '../../lib/api';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { dayL, Key, Lang, tr } from '../../lib/i18n';
@@ -21,11 +21,15 @@ const AGE: { k: Key; max: number; color: string }[] = [
 ];
 const AVATAR = ['#2A78D6', '#EB6834', '#1BAF7A', '#7C5CD6', '#C2417A', '#0E8C9A'];
 
-export default function Udhaar() {
+export default function LenDen() {
   const insets = useSafeAreaInsets();
   const { udhaar, refresh, loading, forecast, activated, setToast } = useStore();
   const [sending, setSending] = React.useState(false);
+  const [seg, setSeg] = React.useState<'lena' | 'dena'>('lena');
+  const [bills, setBills] = React.useState<any[]>([]);
   const { t, lang } = useT();
+  const loadBills = React.useCallback(() => { api.payables().then((r) => setBills(r.payables)).catch(() => {}); }, []);
+  React.useEffect(() => { if (activated) loadBills(); }, [activated, forecast, loadBills]);
   const today = forecast?.today ?? new Date().toISOString().slice(0, 10);
   const entries = (udhaar?.entries ?? []).map((e) => ({ ...e, age: daysBetween(e.given_date, today) }));
   const open = entries.filter((e) => e.status !== 'paid').sort((a, b) => b.amount - a.amount);
@@ -42,6 +46,20 @@ export default function Udhaar() {
       <Title k="u_title" sub={t('u_sub')} right={activated ? <SuniyeButton screen="udhaar" /> : undefined} />
       <View style={{ height: 12 }} />
       {!activated ? <Locked k="lock_udhaar" icon="book" /> : <>
+      <Row style={{ backgroundColor: C.white, borderRadius: 14, padding: 4, marginBottom: 12, borderWidth: 1, borderColor: C.border }}>
+        {(['lena', 'dena'] as const).map((k) => {
+          const on = seg === k;
+          const amt = k === 'lena' ? (udhaar?.open_total ?? 0) : bills.reduce((a, b) => a + b.amount, 0);
+          return (
+            <Pressable key={k} onPress={() => setSeg(k)} style={{ flex: 1, paddingVertical: 10, borderRadius: 10, alignItems: 'center', backgroundColor: on ? C.navy : 'transparent' }}>
+              <Text style={{ fontWeight: '800', color: on ? C.white : C.text }}>{k === 'lena' ? '⬇ ' : '⬆ '}{t(k === 'lena' ? 'seg_lena' : 'seg_dena')}</Text>
+              <Text style={{ fontSize: 12, fontWeight: '700', color: on ? '#BFE9FB' : C.muted }}>{inr(amt)}</Text>
+            </Pressable>
+          );
+        })}
+      </Row>
+      {seg === 'dena' ? <Dena bills={bills} reload={() => { loadBills(); refresh(); }} lang={lang} t={t} setToast={setToast} today={today} /> : <>
+      <QuickAdd kind="udhaar" t={t} onSaved={(m) => { setToast({ title: t('added_ok'), body: m, tone: 'success' }); refresh(); }} />
 
       <Card>
         <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
@@ -101,6 +119,7 @@ export default function Udhaar() {
         </>
       )}
       </>}
+      </>}
     </ScrollView>
   );
 }
@@ -129,5 +148,91 @@ function EntryRow({ e, last, lang }: { e: any; last: boolean; lang: Lang }) {
         <Pill text={STATUS[e.status] ? tr(lang, STATUS[e.status].k) : e.status} tone={STATUS[e.status]?.tone ?? 'info'} />
       </View>
     </Row>
+  );
+}
+
+function QuickAdd({ kind, t, onSaved }: { kind: 'udhaar' | 'bill'; t: (k: any, v?: any) => string; onSaved: (msg: string) => void }) {
+  const [open, setOpen] = React.useState(false);
+  const [name, setName] = React.useState('');
+  const [amt, setAmt] = React.useState('');
+  const [due, setDue] = React.useState(3);
+  const [busy, setBusy] = React.useState(false);
+  const { forecast } = useStore();
+  const base = forecast?.today ?? new Date().toISOString().slice(0, 10);
+  const dueIso = (n: number) => { const d = new Date(base + 'T00:00:00'); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const save = async () => {
+    const a = Number(amt.replace(/[^\d.]/g, ''));
+    if (!name.trim() || !a) return;
+    setBusy(true);
+    try {
+      if (kind === 'udhaar') await api.addUdhaar(name.trim(), a);
+      else await api.addBill(name.trim(), a, dueIso(due));
+      onSaved(`${name.trim()} · ${inr(a)}`); setName(''); setAmt(''); setOpen(false);
+    } catch (e: any) { onSaved(e.message); } finally { setBusy(false); }
+  };
+  const input = { borderWidth: 1, borderColor: C.border, borderRadius: 10, paddingHorizontal: 12, height: 44, fontSize: 16, color: C.text, backgroundColor: C.white } as const;
+  if (!open) return (
+    <Row style={{ gap: 8, marginBottom: 12 }}>
+      <Btn title={t(kind === 'udhaar' ? 'add_udhaar' : 'add_bill')} icon="create" kind="secondary" style={{ flex: 1 }} onPress={() => setOpen(true)} />
+      <Btn title={t(kind === 'udhaar' ? 'a_khata' : 'a_bill')} icon="camera" kind="ghost" style={{ flex: 1 }}
+        onPress={() => router.push({ pathname: '/scan', params: { kind: kind === 'udhaar' ? 'khata' : 'bill' } })} />
+    </Row>
+  );
+  return (
+    <Card>
+      <HeadL k={kind === 'udhaar' ? 'add_udhaar' : 'add_bill'} />
+      <TextInput value={name} onChangeText={setName} placeholder={t(kind === 'udhaar' ? 'f_name' : 'f_payee')} placeholderTextColor="#9AA8B8" style={[input, { marginTop: 10 }]} />
+      <TextInput value={amt} onChangeText={setAmt} placeholder={t('f_amount')} keyboardType="numeric" placeholderTextColor="#9AA8B8" style={[input, { marginTop: 8 }]} />
+      {kind === 'bill' ? (
+        <Row style={{ gap: 6, marginTop: 8, flexWrap: 'wrap' }}>
+          <Sub>{t('f_due')}:</Sub>
+          {([[0, 'due_today'], [1, 'due_tmr'], [3, 'due_3'], [7, 'due_7']] as const).map(([n, k]) => (
+            <Pressable key={k} onPress={() => setDue(n)} style={{ paddingHorizontal: 12, height: 32, borderRadius: 16, justifyContent: 'center', backgroundColor: due === n ? C.navy : C.tint }}>
+              <Text style={{ color: due === n ? C.white : C.navy, fontWeight: '700', fontSize: 13 }}>{t(k)}</Text>
+            </Pressable>
+          ))}
+        </Row>
+      ) : null}
+      <Row style={{ gap: 8, marginTop: 12 }}>
+        <Btn title={t('save')} icon="checkmark" loading={busy} style={{ flex: 1 }} onPress={save} />
+        <Btn title={t('cancel')} kind="ghost" style={{ flex: 1 }} onPress={() => setOpen(false)} />
+      </Row>
+    </Card>
+  );
+}
+
+function Dena({ bills, reload, lang, t, setToast, today }: { bills: any[]; reload: () => void; lang: Lang; t: (k: any, v?: any) => string; setToast: any; today: string }) {
+  const sorted = [...bills].sort((a, b) => a.due_date.localeCompare(b.due_date));
+  const in7 = sorted.filter((b) => daysBetween(today, b.due_date) <= 7).reduce((a, b) => a + b.amount, 0);
+  return (
+    <>
+      <QuickAdd kind="bill" t={t} onSaved={(m) => { setToast({ title: t('added_ok'), body: m, tone: 'success' }); reload(); }} />
+      <Card>
+        <Row style={{ justifyContent: 'space-between' }}>
+          <View><Sub>{t('bills_due', { n: sorted.length })}</Sub><Text style={{ fontSize: 28, fontWeight: '900', color: C.navy }}>{inr(sorted.reduce((a, b) => a + b.amount, 0))}</Text></View>
+          <View style={{ alignItems: 'flex-end' }}><Sub>{t('next7')}</Sub><Text style={{ fontSize: 18, fontWeight: '900', color: C.danger }}>{inr(in7)}</Text></View>
+        </Row>
+      </Card>
+      {!sorted.length ? <Card><Sub>{t('no_bills')}</Sub></Card> : (
+        <Card style={{ paddingVertical: 4 }}>
+          {sorted.map((b, i) => {
+            const d = daysBetween(today, b.due_date);
+            return (
+              <Row key={b.id} style={{ gap: 12, paddingVertical: 12, borderBottomWidth: i === sorted.length - 1 ? 0 : 1, borderColor: C.border }}>
+                <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: C.tint, alignItems: 'center', justifyContent: 'center' }}>
+                  <Ionicons name={b.kind === 'rent' ? 'home' : b.kind === 'salary' ? 'person' : b.kind === 'utility' ? 'flash' : 'cube'} size={20} color={C.navy} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontWeight: '800', color: C.text, fontSize: 15 }} numberOfLines={1}>{b.payee}</Text>
+                  <Text style={{ fontSize: 12, color: d <= 2 ? C.danger : C.muted, fontWeight: d <= 2 ? '700' : '400' }}>{dayL(b.due_date, lang)} · {t(b.flexible ? 'flexible' : 'fixed')}</Text>
+                </View>
+                <Text style={{ fontWeight: '900', color: C.text, fontSize: 15 }}>{inr(b.amount)}</Text>
+              </Row>
+            );
+          })}
+        </Card>
+      )}
+      <Btn title={t('full_plan')} kind="ghost" style={{ marginTop: 8 }} onPress={() => router.navigate('/munimji')} />
+    </>
   );
 }

@@ -22,7 +22,7 @@ def check(name, ok, info=""):
     print(f"[{'PASS' if ok else 'FAIL'}] {name} {info}")
 
 
-c.post("/api/demo/reset")
+c.post("/api/demo/reset?mode=blank")
 m = c.get("/api/merchant").json()
 check("reset -> merchant not activated", not m["profile"]["activated"])
 check("reset -> no udhaar, no scanned bills", c.get("/api/udhaar").json()["open_count"] == 0
@@ -49,7 +49,7 @@ check("app-only mode", not off["soundbox_on"], off["summary"])
 b3 = c.get("/api/briefing?lang=hi&device=soundbox").json()
 check("app-only: Soundbox says nothing", b3["text"] == "" and b3.get("private"))
 
-c.post("/api/demo/reset")
+c.post("/api/demo/reset?mode=blank")
 st = c.get("/api/prefs").json()
 check("reset restores default privacy", st["soundbox"]["preset"] == "shop_closed" and not st["soundbox"].get("speak_until"))
 print("ALL PASS" if not fails else f"{fails} FAILED")

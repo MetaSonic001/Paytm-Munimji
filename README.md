@@ -130,6 +130,33 @@ We wanted an assistant that looks forward, fixes problems with the merchant's ow
 - **Udhaar payment links** that open on any phone in any UPI app.
 - Both are sandboxed: no PIN is asked and no money moves.
 
+### Len-Den: everything coming in and going out
+The fourth tab is **Len-Den (लेन-देन)**:
+- **Lena hai:** udhaar to collect. Scan the khata, or write an entry by hand; names are matched to known customers.
+- **Dena hai:** bills to pay. Scan a supplier bill or type one in (supplier, amount, due today / tomorrow / 3 / 7 days). Supplier bills can be split; rent, salary and utilities keep their date.
+
+Both feed the forecast at once. At onboarding the merchant also sets **shop hours**: Munimji talks money on the Soundbox only in the hour before opening and 90 minutes after closing, and calls Rahul only in his day.
+
+### Munimji as a teammate: WhatsApp and phone calls
+- **Talks it through, then acts.** In Bolo or on the Soundbox, Munimji offers: *"खाते में 10 लोगों का ₹14,850 उधार बाकी है। सबको व्हाट्सऐप पर पेटीएम लिंक भेज दूँ, या कुछ ही लोगों को?"* Rahul can ask anything first ("Arif kaun hai, kahan rehta hai?", "Meena ka kab se hai?"), say "sirf do ko" (Munimji asks *which two*), name people, or say no.
+- **WhatsApp (simulated, `localhost:3000/chats`).** Rahul's WhatsApp Business with real-looking chats (customers, suppliers, family, the kirana group). Each link arrives as a Paytm request card with sent → delivered → read ticks. Paying shows the payment, the customer's "done" and the shop's thank-you. Customer replies are understood: *"Friday tak de dunga"* is recorded as a promise for Fri 4 Dec, and *"maine 600 cash diya tha"* pauses reminders as a dispute. Production: WhatsApp Business Cloud API (one function, `whatsapp.send`).
+- **Phone calls (`localhost:3000/calls`), run from the laptop mic and speaker:**
+  - **Munimji → Rahul:** a weekly check-in or an urgent alert. It asks if he's free first; if busy, it calls back later. It then states the agenda (built from live data: shortfall, bills, week's sales, udhaar, supplier split, rain, wedding advance, Paytm service, a loan only if needed) and answers any question.
+  - **Rahul → Munimji:** a helpline that works from a basic phone.
+  - **Munimji → customer:** a follow-up three days after an unpaid WhatsApp link. It negotiates part-now plus a date, records promises, handles disputes and hardship kindly, and escalates refusals to Rahul.
+  - **Munimji → supplier:** splits a bill within Rahul's mandate.
+  - **Munimji → caterer:** asks a 20–50% advance on a bulk order.
+  - **Customer → Munimji:** a call-back, which can also take a message for Rahul ("2 kilo basmati rakh dena").
+- **Guardrails on every call:**
+  - Policy before dialing: 8 am–7 pm, Rahul's OK, never family he blocked, a WhatsApp link first, max 1 call in 3 days, no call on a dispute or opt-out.
+  - The AI and the recording are disclosed in the first sentence, and no amount is said before the person's identity is confirmed.
+  - Threats, police/court/CIBIL talk, shaming, OTP/PIN requests, interest and waivers are replaced before they are spoken.
+  - Every ₹ is checked against the data (R8).
+  - A link is sent only after the person agrees to that amount.
+  - Supplier and caterer deals stay inside Rahul's limits; anything outside goes back to him.
+- **On Rahul's own phone:** `/calls` → Ring on **📱 Rahul's phone** makes the Munimji app ring full-screen (vibration, Answer/Decline). Rahul talks hands-free through the phone's native mic, and the laptop mirrors the transcript live. On the phone, **Munimji ko call karein** is the helpline (works the same from a basic phone over Twilio).
+- **Fully traceable:** each turn records the transcript, the model, tokens, STT/LLM time, actions with results, and guard flags. Twilio-ready: `backend/app/telephony.py` puts the same engine on a real phone line (speech Gather + our TTS), plus inbound and status webhooks.
+
 ### For Paytm risk ops and lending partners: the Merchant Health console
 - **A sandbox book:** 1,206 merchants and 408 loans, ₹6.5 Cr outstanding.
 - **Worklist:** 401 merchants that need a human, ranked by priority and routed to a team. Two-thirds of the book needs no action.
@@ -199,7 +226,12 @@ Munimji starts from the cash gap, often ends with *no* loan, and works by voice 
    - audit log.
 
 ### The live shop day (not a happy path)
-Reset puts Rahul at **10:30 am, Sat 28 Nov**; ~₹2,170 has already come in since 8.
+Reset puts Rahul at **10:30 am, Sat 28 Nov**; ~₹2,170 has already come in since 8. Reset loads the **demo story** by default:
+- Munimji is off;
+- Shree Ganesh's ₹28,214 bill and khata page 1 are already recorded;
+- Arif hasn't paid a link Rahul sent him 4 days ago.
+
+So one tap on Activate shows Thursday's ₹11,408 gap. Use `?mode=blank` for an empty merchant.
 
 Every event goes through the same path as a real payment: ledger → balance → forecast → Soundbox → phone → console. Trigger events from `localhost:3000/demo`, or have a judge scan the Scan & Pay QR.
 
@@ -213,6 +245,9 @@ Every event goes through the same path as a real payment: ledger → balance →
 | Customer pays a udhaar link | Soundbox says the amount only; the name and new gap go privately to the phone |
 | Wedding order ₹72,000 (₹52,000 stock due Friday) | Gap ~₹57,900 → plan adds a **Festival Stock-up Loan ₹50,000 / 45 days** |
 | Send udhaar links on a safe week | 5 links go out; a second send the same day is held (3-day rule) |
+| Bolo: "udhaar kitna hai?" → "sirf Ramesh aur Arif ko" | Links appear live in those two WhatsApp chats on `/chats`; judge taps one and pays as the customer |
+| `/calls` → Munimji calls Rahul | Busy? callback. Free? agenda → questions → "links bhej do" / "Shree Ganesh se baat karo" executed on the call |
+| `/calls` → Munimji calls Arif (link unpaid) | Judge plays Arif: "1000 abhi, baaki Friday" → ₹1,000 link on WhatsApp + promise for Fri 4 Dec |
 
 ---
 
@@ -378,12 +413,15 @@ cd ..\web; npm install; cd ..\mobile; npm install
 
    Or run `./start-all.ps1`, which opens all three.
 3. **Windows Firewall:** allow Python and Node on private networks (ports 8000, 3000, 8081). Judges' phones need port 3000 to open the Scan & Pay page.
-4. **Open everything:**
+   **Never run the demo on public Wi-Fi** (venue, café): anyone on that network can open the Expo app (8081), call the API (8000) and trigger scenarios. Put the laptop and your phone on your own phone hotspot, and give its password only to judges who want to scan. Keep the firewall rules on the *Private* profile only, so a network Windows marks as Public stays blocked.
+4. **Fresh clone?** The database (`.pgdata/`) is not in git. Run `python -m data_gen.seed` once before starting the API, or onboarding fails with "No sales history … database is not seeded".
+5. **Open everything:**
    - Phone: Expo Go → scan the QR in the Expo window.
    - Laptop: `http://localhost:3000/soundbox` → **Power on**.
    - Second tab: `http://localhost:3000/console`.
    - Third tab: `http://localhost:3000/demo` (the presenter controls).
-5. **Reset any time:**
+   - `http://localhost:3000/chats` (simulated WhatsApp) and `http://localhost:3000/calls` (voice calls; must be **localhost** on the laptop so the browser allows the microphone; headphones help in a noisy hall).
+6. **Reset any time:**
    - long-press the footer on the app's Home screen;
    - or Console → Presenter tools;
    - or `POST /api/demo/reset`.
@@ -394,6 +432,8 @@ cd ..\web; npm install; cd ..\mobile; npm install
 - `backend/tests/live_test.py`: the live shop day, 16 checks.
 - `backend/tests/insights_test.py`: Hisaab, Salah, narration in 3 languages, pre-activation lock.
 - `backend/tests/privacy_test.py`: Soundbox privacy rules.
+- `backend/tests/story_test.py`: the demo story, shop hours, Len-Den, today's sales, the phone channel and one real audio turn (18 checks, ~1 LLM turn).
+- `backend/tests/calls_whatsapp_test.py`: WhatsApp delivery/ticks/payments/replies, call policy, guardrails, consent, spoken dates, the Bolo link dialog without an LLM, Twilio TwiML (37 checks, uses no LLM tokens).
 - `backend/tests/evals.py`: 39 voice-answer evals.
 - `backend/tests/ocr_eval.py`, `groq_test.py`: OCR, agent and voice clips.
 

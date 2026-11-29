@@ -190,13 +190,17 @@ def _require(action_id: int | None, token: str | None, name: str, via: str):
 
 
 def send_udhaar_links(merchant_id: str = M, action_id: int | None = None, approval_token: str | None = None,
-                      via="app") -> dict:
+                      via="app", only_ids: list[int] | None = None) -> dict:
+    """Paytm payment links to customers who owe udhaar, delivered on WhatsApp. `only_ids`: just these customers."""
     t = time.time()
     _require(action_id, approval_token, "send_udhaar_links", via)
     now = _demo_now()
     sent, skipped = [], []
     shop = db.q1("SELECT shop_name FROM merchants WHERE merchant_id=%s", (merchant_id,))["shop_name"]
-    for u in db.q("SELECT * FROM udhaar WHERE merchant_id=%s AND status='open'", (merchant_id,)):
+    rows = db.q("SELECT * FROM udhaar WHERE merchant_id=%s AND status='open' ORDER BY given_date, id", (merchant_id,))
+    if only_ids is not None:
+        rows = [u for u in rows if u["id"] in set(only_ids)]
+    for u in rows:
         ok, why = policy.can_remind(u, now)
         if not ok:
             skipped.append({"customer": u["customer"], "reason": why}); continue
@@ -213,6 +217,11 @@ def send_udhaar_links(merchant_id: str = M, action_id: int | None = None, approv
           (db.jdump({"sent": len(sent), "skipped": skipped}), action_id))
     _t("send_udhaar_links", t, via, sent=len(sent), skipped=len(skipped))
     events.emit("links_sent", {"sent": sent, "skipped": skipped}, merchant_id)
+    try:
+        from . import whatsapp
+        whatsapp.deliver_links(sent)
+    except Exception as e:   # the link still exists; delivery is best-effort in the sandbox
+        events.trace("whatsapp: delivery failed", {"error": str(e)[:120]}, via=via)
 
     def _prewarm(amounts):  # pre-generate Soundbox "₹X received" clips so payments announce instantly
         from .services import voice
@@ -283,6 +292,28 @@ def soundbox_announce(merchant_id: str, text: str, kind: str = "info", via="app"
     return {"ok": True, "privacy": d}
 
 
+def create_payment_link(merchant_id: str, customer: str, amount: float, purpose: str = "udhaar", udhaar_id: int | None = None,
+                        message: str | None = None, meta: dict | None = None, via="call") -> dict:
+    """One Paytm link for a specific amount: a part-payment agreed on a call, or a bulk-order advance. Delivered on WhatsApp."""
+    lid = secrets.token_urlsafe(5).replace("-", "x").replace("_", "y")
+    db.ex("INSERT INTO payment_links(id,merchant_id,udhaar_id,customer,amount,purpose,meta) VALUES(%s,%s,%s,%s,%s,%s,%s)",
+          (lid, merchant_id, udhaar_id, customer, amount, purpose, db.jdump(meta or {})))
+    url = f"{config.web_base_url()}/pay/{lid}"
+    shop = db.q1("SELECT shop_name FROM merchants WHERE merchant_id=%s", (merchant_id,))["shop_name"]
+    msg = message.replace("{url}", url) if message else (
+        f"Namaste {customer.split()[0]} ji, jaisa baat hui: {inr(amount)} yahan Paytm par bhej dijiye: {url} — {shop}")
+    if udhaar_id:
+        db.ex("UPDATE udhaar SET status='link_sent', last_reminder=%s WHERE id=%s", (_demo_now(), udhaar_id))
+    events.trace("create_payment_link", {"customer": customer, "amount": round(amount), "purpose": purpose, "link": lid}, via=via)
+    s = {"customer": customer, "amount": round(amount), "link_id": lid, "url": url, "message": msg, "purpose": purpose}
+    try:
+        from . import whatsapp
+        whatsapp.deliver_links([s])
+    except Exception:
+        pass
+    return s
+
+
 def pay_link(link_id: str) -> dict:
     """Customer paid a link (mock UPI). Updates balance, udhaar, Soundbox, forecast."""
     l = db.q1("SELECT * FROM payment_links WHERE id=%s", (link_id,))
@@ -290,13 +321,29 @@ def pay_link(link_id: str) -> dict:
         raise KeyError("link not found")
     if l["status"] == "paid":
         return {"ok": True, "already_paid": True, **_link_view(l)}
+    if l["status"] == "cancelled":
+        raise KeyError("link replaced by a newer one")
     mid = l["merchant_id"]
     sf0 = forecast.cash_forecast(mid)["shortfall"]
     gap_before = sf0["gap_p50"] if sf0 else 0
     t0 = time.time()
     events.trace("verify_payment: UPI credit confirmed", {"customer": l["customer"], "amount": round(l["amount"]), "link": link_id}, via="paytm")
     db.ex("UPDATE payment_links SET status='paid', paid_at=now() WHERE id=%s", (link_id,))
-    db.ex("UPDATE udhaar SET status='paid', paid_at=now() WHERE id=%s", (l["udhaar_id"],))
+    purpose = l.get("purpose") or "udhaar"
+    if l["udhaar_id"]:
+        u = db.q1("SELECT amount FROM udhaar WHERE id=%s", (l["udhaar_id"],))
+        if u and l["amount"] < u["amount"] - 0.5:     # part-payment agreed on a call: the rest stays open
+            db.ex("UPDATE udhaar SET amount=amount-%s, status='open', meta = coalesce(meta,'{}'::jsonb) || %s WHERE id=%s",
+                  (l["amount"], db.jdump({"part_paid": round(l["amount"])}), l["udhaar_id"]))
+        else:
+            db.ex("UPDATE udhaar SET status='paid', paid_at=now() WHERE id=%s", (l["udhaar_id"],))
+    if purpose == "advance":       # bulk-order advance: less to come on delivery day
+        known = db.kv_get(f"expected_inflows:{mid}", []) or []
+        for k in known:
+            if k["label"].startswith("Wedding order"):
+                k["amount"] = max(0, k["amount"] - l["amount"]); k["label"] = "Wedding order: Sharma Caterers (balance on delivery)"
+        db.kv_set(f"expected_inflows:{mid}", known)
+        forecast._cache.clear()
     db.ex("UPDATE state SET bank_balance=bank_balance+%s WHERE merchant_id=%s", (l["amount"], mid))
     # also in today's live ledger (balance already updated above)
     db.ex("INSERT INTO live_txns(merchant_id,direction,amount,channel,kind,payer,app,note,ref) "
@@ -314,17 +361,32 @@ def pay_link(link_id: str) -> dict:
                "gap_after": gap_after, "day": day_before, "weekday": sf0["weekday"] if sf0 else None,
                "remaining_gap": gap_after, "shortfall": f["shortfall"]}
     events.emit("payment_received", payload, mid)
+    try:
+        from . import whatsapp
+        whatsapp.on_paid({**l, "purpose": purpose})
+    except Exception:
+        pass
     return {"ok": True, **_link_view(l), **{k: payload[k] for k in ("gap_before", "gap_after", "day", "weekday", "remaining_gap")}}
 
 
 def _link_view(l):
     shop = db.q1("SELECT shop_name, area FROM merchants WHERE merchant_id=%s", (l["merchant_id"],))
-    return {"id": l["id"], "customer": l["customer"], "amount": round(l["amount"]), "shop": shop["shop_name"], "area": shop["area"]}
+    partial = False
+    if l.get("udhaar_id"):
+        u = db.q1("SELECT amount FROM udhaar WHERE id=%s", (l["udhaar_id"],))
+        partial = bool(u and l["amount"] < u["amount"] - 0.5 and l.get("status") != "paid")
+    return {"id": l["id"], "customer": l["customer"], "amount": round(l["amount"]), "shop": shop["shop_name"], "area": shop["area"],
+            "purpose": l.get("purpose") or "udhaar", "partial": partial}
 
 
 def _demo_now() -> datetime:
+    """Shop time (demo clock starts 10:30 on reset), so reminder rules match what the app shows. DEMO_TIME=HH:MM overrides."""
     hhmm = __import__("os").getenv("DEMO_TIME", "").strip()
-    now = datetime.now()
+    try:
+        from .live import shop_clock
+        now = shop_clock().replace(tzinfo=None)
+    except Exception:
+        now = datetime.now()
     if hhmm:
         h, m = map(int, hhmm.split(":"))
         now = now.replace(hour=h, minute=m)

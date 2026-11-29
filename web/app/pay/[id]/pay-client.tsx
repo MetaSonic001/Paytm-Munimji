@@ -1,5 +1,5 @@
 "use client";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { get, inr, post, Wordmark } from "@/lib/api";
 
@@ -7,6 +7,7 @@ const APPS = ["Paytm UPI", "PhonePe", "Google Pay", "BHIM"];
 
 export default function PayClient() {
   const { id } = useParams<{ id: string }>();
+  const back = useSearchParams().get("back");
   const [link, setLink] = useState<any>(null);
   const [err, setErr] = useState<string | null>(null);
   const [app, setApp] = useState(APPS[0]);
@@ -64,7 +65,8 @@ export default function PayClient() {
             <div className="mt-1 text-4xl font-black text-success">{inr(link.amount)}</div>
             <div className="mt-2 text-sm text-muted">Paid to {link.shop} via {app}</div>
             <div className="mt-4 rounded-xl bg-bg p-3 text-xs text-muted">UPI Ref {txn} · {new Date().toLocaleString("en-IN")}</div>
-            <div className="mt-4 text-sm text-navy">Shukriya! Your udhaar is cleared. 🙏</div>
+            <div className="mt-4 text-sm text-navy">{link.purpose === "advance" ? "Shukriya! Advance received, your order is confirmed. 🙏" : link.partial ? "Shukriya! Part payment received. 🙏" : "Shukriya! Your udhaar is cleared. 🙏"}</div>
+            {back && back.startsWith("/") && !back.startsWith("//") && <a href={back} className="mt-5 inline-block rounded-xl bg-[#008069] px-5 py-2.5 text-sm font-bold text-white">← Back to WhatsApp</a>}
           </div>
         )}
       </div>

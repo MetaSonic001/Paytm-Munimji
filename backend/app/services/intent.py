@@ -159,6 +159,8 @@ MON_HI = {11: "नवंबर", 12: "दिसंबर", 1: "जनवरी"}
 
 
 def route(text: str) -> str | None:
+    if dict(RULES)["send_reminder"].search(text) and not re.search(r"(?<![\wऀ-ॿ])(agar|agr|if|suppose|अगर|यदि)(?![\wऀ-ॿ])", text, re.I):
+        return "send_reminder"     # 'Ramesh ko udhaar ka link bhejo' is a request to send, not a balance question
     if _customer_in(text) and re.search(r"(udhaar|udhar|उधार|baaki|बाकी|kitna|कितना|owe|kiti|किती)", text, re.I):
         return "ask_udhaar_customer"
     for name, rx in RULES:
@@ -171,7 +173,8 @@ def route(text: str) -> str | None:
 
 def _customer_in(text: str) -> dict | None:
     low = text.lower()
-    for u in db.q("SELECT customer, customer_local, amount, status FROM udhaar WHERE merchant_id=%s", (config.DEMO_MERCHANT,)):
+    for u in db.q("SELECT customer, customer_local, amount, status, given_date FROM udhaar WHERE merchant_id=%s ORDER BY status='paid', id",
+                  (config.DEMO_MERCHANT,)):
         first = (u["customer"] or "").split()[0].lower()
         loc = (u["customer_local"] or "").split()[0] if u["customer_local"] else None
         if (first and len(first) > 2 and re.search(rf"\b{re.escape(first)}", low)) or (loc and loc in text):
@@ -348,8 +351,10 @@ def _answer(intent: str, text: str, lang: str) -> dict:
             r = L(f"{name} जी ने {inr(u['amount'])} पेटीएम से चुका दिए हैं।", en, f"{name} यांनी {inr(u['amount'])} पेटीएमने भरले आहेत.")
         else:
             st = " (payment link sent)" if u["status"] == "link_sent" else ""
-            en = f"{name} owes you {inr(u['amount'])}{st}."
-            r = L(f"{name} जी का {inr(u['amount'])} उधार बाकी है" + ("। पेमेंट लिंक भेजा जा चुका है।" if st else "।"), en,
+            since_en = f" since {_d(str(u['given_date']), 'en')}" if u.get("given_date") else ""
+            since_hi = f", {_d(str(u['given_date']), 'hi')} से" if u.get("given_date") else ""
+            en = f"{name} owes you {inr(u['amount'])}{since_en}{st}."
+            r = L(f"{name} जी का {inr(u['amount'])} उधार बाकी है{since_hi}" + ("। पेमेंट लिंक भेजा जा चुका है।" if st else "।"), en,
                   f"{name} यांचे {inr(u['amount'])} उधार बाकी आहे.")
         return dict(reply=r, reply_en=en, facts=facts, tools=used, intent=intent)
 
@@ -401,6 +406,15 @@ def _answer(intent: str, text: str, lang: str) -> dict:
         en = "Upcoming payments: " + "; ".join(f"{x['payee']} {inr(x['amount'])} on {_d(x['due_date'], 'en')}" for x in p) + "."
         r = L("आने वाले भुगतान: " + "; ".join(f"{'दुकान का किराया' if x['kind']=='rent' else x['payee']} {inr(x['amount'])}, {_d(x['due_date'],'hi')}" for x in p) + "।",
               en, "येणारी देणी: " + "; ".join(f"{x['payee']} {inr(x['amount'])}, {_d(x['due_date'],'mr')}" for x in p) + ".")
+        return dict(reply=r, reply_en=en, facts=facts, tools=used, intent=intent)
+
+    if intent == "ask_sales" and re.search(r"(aaj|today|abhi tak|आज|अभी तक|आत्ता)", text, re.I):
+        from ..live import today as live_today      # today's live ledger, only channels Munimji may see
+        t = live_today(config.DEMO_MERCHANT); used.append("get_live_today")
+        facts = {"today": t["sales"], "count": t["count"], "expected": t["expected_today"]}
+        en = f"Today so far {inr(t['sales'])} from {t['count']} payments. A usual full day is about {inr(t['expected_today'])}."
+        r = L(f"आज अभी तक {inr(t['sales'])} की बिक्री, {t['count']} भुगतान। पूरे दिन में आम तौर पर {inr(t['expected_today'])} होती है।", en,
+              f"आज आत्तापर्यंत {inr(t['sales'])} विक्री, {t['count']} पेमेंट. पूर्ण दिवसात साधारण {inr(t['expected_today'])} होते.")
         return dict(reply=r, reply_en=en, facts=facts, tools=used, intent=intent)
 
     if intent == "ask_sales":

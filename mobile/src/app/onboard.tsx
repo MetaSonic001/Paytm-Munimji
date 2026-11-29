@@ -17,6 +17,8 @@ export default function Onboard() {
   const [step, setStep] = useState(0);
   const [lang, setLang] = useState('hi');
   const [aa, setAa] = useState(true);
+  const [openT, setOpenT] = useState('08:00');
+  const [closeT, setCloseT] = useState('22:00');
   const [sb, setSb] = useState<SbPrefs>(DEFAULT_SB);
   const [busy, setBusy] = useState(false);
   const [cov, setCov] = useState<{ before: number; after: number } | null>(null);
@@ -24,7 +26,7 @@ export default function Onboard() {
   const activate = async () => {
     setBusy(true);
     try {
-      const r = await api.onboard(lang, aa, sb);
+      const r = await api.onboard(lang, aa, sb, { open_time: openT, close_time: closeT });
       setCov({ before: r.coverage_before, after: r.coverage_after.score });
       setStep(3); refresh();
     } finally { setBusy(false); }
@@ -58,6 +60,12 @@ export default function Onboard() {
                 <Text style={{ color: lang === k ? C.white : C.text, fontWeight: '800', fontSize: 16 }}>{l}</Text>
               </Pressable>
             ))}
+          </Row>
+          <H style={{ marginTop: 24, marginBottom: 4 }}>Dukaan kab khulti hai? · Shop hours</H>
+          <Sub>Munimji talks about money on the Soundbox only before opening and after closing, and calls you only then.</Sub>
+          <Row style={{ gap: 10, marginTop: 10 }}>
+            <TimeStep label="Khulti hai · Opens" value={openT} onChange={setOpenT} min="05:00" max={closeT} exclMax />
+            <TimeStep label="Band hoti hai · Closes" value={closeT} onChange={setCloseT} min={openT} max="23:30" exclMin />
           </Row>
           <Btn title="Aage badhein · Continue" style={{ marginTop: 28 }} onPress={() => setStep(1)} />
         </View>
@@ -126,5 +134,30 @@ export default function Onboard() {
         </View>
       )}
     </ScrollView>
+  );
+}
+
+function addMin(t: string, m: number) {
+  const [h, mm] = t.split(':').map(Number);
+  const x = Math.max(0, Math.min(23 * 60 + 30, h * 60 + mm + m));
+  return `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`;
+}
+function pretty(t: string) {
+  const [h, m] = t.split(':').map(Number);
+  return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
+}
+function TimeStep({ label, value, onChange, min, max, exclMin, exclMax }: { label: string; value: string; onChange: (v: string) => void; min: string; max: string; exclMin?: boolean; exclMax?: boolean }) {
+  const step = (d: number) => { const v = addMin(value, d); if (v >= min && v <= max && !(exclMax && v >= max) && !(exclMin && v <= min)) onChange(v); };
+  return (
+    <View style={{ flex: 1, backgroundColor: C.white, borderRadius: 14, borderWidth: 1, borderColor: C.border, padding: 10, alignItems: 'center' }}>
+      <Text style={{ fontSize: 12, color: C.muted, fontWeight: '700' }}>{label}</Text>
+      <Row style={{ gap: 10, marginTop: 6 }}>
+        <Pressable onPress={() => step(-30)} style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: C.tint, alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name="remove" size={20} color={C.navy} /></Pressable>
+        <Text style={{ fontSize: 20, fontWeight: '900', color: C.navy, minWidth: 92, textAlign: 'center' }}>{pretty(value)}</Text>
+        <Pressable onPress={() => step(30)} style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: C.tint, alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name="add" size={20} color={C.navy} /></Pressable>
+      </Row>
+    </View>
   );
 }

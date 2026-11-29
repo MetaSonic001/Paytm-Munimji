@@ -51,7 +51,9 @@ def reset_demo():
     mid = config.DEMO_MERCHANT
     db.ex("CREATE TABLE IF NOT EXISTS live_txns(id serial PRIMARY KEY, merchant_id text, ts timestamptz DEFAULT now(), "
           "direction text, amount real, channel text, kind text, payer text, app text, note text, ref text)")
-    for t in ("payables", "udhaar", "cash_ledger", "payment_links", "actions", "events", "documents", "cases", "live_txns"):
+    db.init_schema()   # new tables (WhatsApp, calls) on an existing database
+    for t in ("payables", "udhaar", "cash_ledger", "payment_links", "actions", "events", "documents", "cases", "live_txns",
+              "calls", "call_turns"):
         db.ex(f"DELETE FROM {t}")
     db.ex("DELETE FROM loans WHERE loan_id NOT LIKE 'L_M1%%'")   # keep the portfolio loan book (data_gen.enrich)
     db.ex("DELETE FROM state")
@@ -76,6 +78,11 @@ def reset_demo():
           ("M_RAJESH", "Repayment plan request: sales down, repayments slipping",
            db.jdump(diagnosis.evidence_pack("M_RAJESH"))))
     db.kv_set("demo_flags", {"bill_scanned": False, "khata_scanned": False})
+    db.kv_set(f"dialog:{mid}", None)
+    db.kv_set(f"dialog_offered:{mid}", 0)
+    db.ex("DELETE FROM kv WHERE k=%s", (f"shop_hours:{mid}",))
+    from app import whatsapp
+    whatsapp.seed()
     print("demo state reset")
 
 

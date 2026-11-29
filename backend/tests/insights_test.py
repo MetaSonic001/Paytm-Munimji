@@ -22,7 +22,7 @@ def check(name, ok, info=""):
 
 
 ROUTES = {"/munimji", "/hisaab", "/bolo", "/udhaar"}
-c.post("/api/demo/reset")
+c.post("/api/demo/reset?mode=blank")
 i = c.get("/api/insights").json()
 check("before consent: only Paytm QR visible", all(d["other"] is None and d["cash"] is None for d in i["series"]))
 check("before consent: totals = Paytm", all(d["total"] == d["paytm"] for d in i["series"]))
@@ -73,7 +73,7 @@ check("English line never carries the Devanagari name", "राहुल" not in
 check("language choice is saved", c.post("/api/prefs/lang?lang=mr").json()["lang"] == "mr"
       and c.get("/api/merchant").json()["profile"]["lang"] == "mr")
 check("bad language refused", c.post("/api/prefs/lang?lang=xx").status_code == 400)
-c.post("/api/demo/reset")
+c.post("/api/demo/reset?mode=blank")
 check("reset restores Hindi", c.get("/api/merchant").json()["profile"]["lang"] == "hi")
 print("ALL PASS" if not fails else f"{fails} FAILED")
 sys.exit(1 if fails else 0)

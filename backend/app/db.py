@@ -116,6 +116,24 @@ CREATE TABLE IF NOT EXISTS kv(k text PRIMARY KEY, v jsonb);
 CREATE TABLE IF NOT EXISTS live_txns(
   id serial PRIMARY KEY, merchant_id text, ts timestamptz DEFAULT now(), direction text, amount real, channel text,
   kind text, payer text, app text, note text, ref text);
+ALTER TABLE udhaar ADD COLUMN IF NOT EXISTS meta jsonb DEFAULT '{}';
+ALTER TABLE payment_links ADD COLUMN IF NOT EXISTS purpose text DEFAULT 'udhaar';
+ALTER TABLE payment_links ADD COLUMN IF NOT EXISTS meta jsonb DEFAULT '{}';
+CREATE TABLE IF NOT EXISTS wa_chats(
+  id text PRIMARY KEY, merchant_id text, name text, kind text, phone text, unread int DEFAULT 0,
+  last_ts timestamptz, meta jsonb DEFAULT '{}');
+CREATE TABLE IF NOT EXISTS wa_messages(
+  id serial PRIMARY KEY, chat_id text, direction text, author text, text text, kind text DEFAULT 'text',
+  link_id text, amount real, status text DEFAULT 'read', ts timestamptz DEFAULT now(), meta jsonb DEFAULT '{}');
+CREATE TABLE IF NOT EXISTS calls(
+  id serial PRIMARY KEY, merchant_id text, kind text, direction text, party_type text, party_name text,
+  party_ref jsonb DEFAULT '{}', reason text, agenda jsonb DEFAULT '[]', status text DEFAULT 'scheduled',
+  scheduled_for timestamptz, attempts int DEFAULT 0, channel text DEFAULT 'laptop', authorized_by text,
+  policy jsonb DEFAULT '{}', outcome jsonb DEFAULT '{}', summary text, state jsonb DEFAULT '{}', tokens int DEFAULT 0,
+  created_at timestamptz DEFAULT now(), started_at timestamptz, ended_at timestamptz);
+CREATE TABLE IF NOT EXISTS call_turns(
+  id serial PRIMARY KEY, call_id int, role text, text text, text_en text, audio_url text, ms jsonb DEFAULT '{}',
+  tokens int DEFAULT 0, actions jsonb DEFAULT '[]', guard jsonb DEFAULT '[]', ts timestamptz DEFAULT now());
 """
 
 

@@ -24,7 +24,7 @@ def ask(q):
     return r
 
 
-c.post("/api/demo/reset")
+c.post("/api/demo/reset?mode=blank")
 c.post("/api/onboard", json={"lang": "hi", "consent_aa": True})
 bill = json.loads((ROOT / "data/docs/bills/bill_shree_ganesh_handwritten.json").read_text(encoding="utf-8"))
 c.post("/api/scan/confirm", json={"kind": "bill", "data": bill})

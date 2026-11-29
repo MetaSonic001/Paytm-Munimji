@@ -24,7 +24,7 @@ def step(name, cond, info=""):
 
 def main():
     c = httpx.Client(base_url=B, timeout=180)
-    c.post("/api/demo/reset")
+    c.post("/api/demo/reset?mode=blank")
     h = c.get("/api/health").json(); step("health", h["ok"], json.dumps(h))
     f0 = c.get("/api/forecast").json()
     step("forecast locked before activation (no bank numbers without consent)", f0.get("locked") and f0["bank_balance"] is None and not f0["days"],

@@ -45,6 +45,9 @@ def _cov(dates) -> pd.DataFrame:
 def history(mid: str) -> pd.DataFrame:
     rows = db.q("SELECT date, total_amt, paytm_amt, other_upi_amt, cash_amt, card_amt FROM daily_flows "
                 "WHERE merchant_id=%s ORDER BY date", (mid,))
+    if not rows:
+        raise RuntimeError(f"No sales history for {mid}: the database is not seeded. "
+                           "Run `python -m data_gen.seed` in backend/ (takes ~1.5 min), then restart the API.")
     return pd.DataFrame(rows)
 
 

@@ -1,0 +1,55 @@
+{
+  "source": "Synthetic sandbox profiles for Rahul General Stores' customers, suppliers and buyers. Phone numbers are fictional (98XXX-style, not real people). Used by Munimji to answer 'who is X?', by the simulated WhatsApp page, and as personas when the presenter lets the AI play the other side of a call.",
+  "merchant": {
+    "name": "Rahul Sharma", "name_local": "राहुल शर्मा", "phone": "+91 98200 00001",
+    "shop": "Rahul General Stores", "shop_local": "राहुल जनरल स्टोर्स", "area": "Borivali West, Mumbai",
+    "preferred_call_time": "15:00-16:30 or after 20:30", "persona": "Busy shopkeeper, 38, speaks Hindi mixed with Marathi words. Short answers. Asks practical questions like 'Thursday ko kitna kam padega?' or 'kaun kaun baaki hai?'. The first time a call comes in a rush he says he is busy."
+  },
+  "customers": [
+    {"name": "Ramesh Patil", "name_local": "रमेश पाटिल", "phone": "+91 98201 11234", "area": "Gorai Road, Building 7", "relation": "Neighbour, retired school teacher, regular for 8 years",
+     "usually_buys": "Milk, atta, tea every morning", "udhaar_for": "Monthly ration (12 Nov)", "pays_by": "Paytm UPI on pension day", "call_ok": true,
+     "persona": "Polite, old-school. Says 'haan beta' and pays when reminded. Will say he pays right away via the link."},
+    {"name": "Sunil Jadhav", "name_local": "सुनील जाधव", "phone": "+91 98202 22345", "area": "Shanti Nagar", "relation": "Rahul's cousin (family)",
+     "usually_buys": "Snacks, cold drinks, cigarettes", "udhaar_for": "Party snacks (14 Nov)", "pays_by": "Cash when he visits", "call_ok": false, "call_block_reason": "Family: Rahul said never call",
+     "persona": "Casual, jokes, family."},
+    {"name": "Meena Shah", "name_local": "मीना शाह", "phone": "+91 98203 33456", "area": "Shanti Nagar, Building 4", "relation": "Housewife, family of five, regular for 5 years",
+     "usually_buys": "Monthly ration, oil, dal, detergent", "udhaar_for": "Ration top-up (15 Nov)", "pays_by": "Google Pay", "call_ok": true,
+     "auto_reply": {"after_s": 7, "text": "Ok bhaiya, shaam tak kar dungi 🙏", "promise_days": 0},
+     "persona": "Friendly, busy with kids. Promises to pay in the evening."},
+    {"name": "Arif Khan", "name_local": "आरिफ खान", "phone": "+91 98204 44567", "area": "Kulupwadi, near the auto stand", "relation": "Auto-rickshaw driver, regular for 3 years",
+     "usually_buys": "Tea, biscuits, rice, phone recharge", "udhaar_for": "Groceries when his auto was in the garage (16 Nov)", "pays_by": "PhonePe", "call_ok": true,
+     "persona": "Honest but short of money this month (auto repair). Negotiates: offers ₹1,000 now and the rest next week, maybe Friday. Gets slightly defensive if pushed but stays respectful."},
+    {"name": "Priya Nair", "name_local": "प्रिया नायर", "phone": "+91 98205 55678", "area": "Working women's hostel, Link Road", "relation": "Nurse at the nearby hospital, regular for 1 year",
+     "usually_buys": "Fruit, bread, instant noodles", "udhaar_for": "Groceries during night shifts (18 Nov)", "pays_by": "Paytm", "call_ok": true,
+     "auto_reply": {"after_s": 10, "text": "Sorry bhaiya, forgot! Will pay tonight after my shift.", "promise_days": 0},
+     "persona": "Apologetic, English-Hindi mix, pays the same day."},
+    {"name": "Vikas Gupta", "name_local": "विकास गुप्ता", "phone": "+91 98206 66789", "area": "Gupta Tailors, next lane", "relation": "Tailor shop owner nearby, regular for 4 years",
+     "usually_buys": "Tea, sugar, biscuits for his shop", "udhaar_for": "Shop supplies (19 Nov)", "pays_by": "Cash", "call_ok": true,
+     "persona": "Insists he already paid ₹600 of it in cash last week and Rahul forgot to strike it. Disputes the amount, politely but firmly."},
+    {"name": "Kavita More", "name_local": "कविता मोरे", "phone": "+91 98207 77890", "area": "Chawl no. 3, Eksar Road", "relation": "Domestic worker, regular for 6 years",
+     "usually_buys": "Rice, dal, oil in small packs", "udhaar_for": "Ration (21 Nov)", "pays_by": "Cash", "call_ok": true,
+     "persona": "Going through a hard month (husband's job lost). Says she cannot pay now, sounds stressed. Will agree to small amounts over weeks if asked kindly."},
+    {"name": "Deepak Joshi", "name_local": "दीपक जोशी", "phone": "+91 98208 88901", "area": "Sai Darshan CHS", "relation": "Office clerk, regular for 2 years",
+     "usually_buys": "Milk, bread, eggs", "udhaar_for": "Groceries before salary (24 Nov)", "pays_by": "Paytm UPI", "call_ok": true,
+     "persona": "Will pay on salary day, 1 December. Clear and cooperative."},
+    {"name": "Anita Desai", "name_local": "अनिता देसाई", "phone": "+91 98209 99012", "area": "Vrindavan Society", "relation": "Retired, lives alone, regular for 10 years",
+     "usually_buys": "Medicines from next door, milk, fruit", "udhaar_for": "Groceries (25 Nov)", "pays_by": "Her son pays by UPI", "call_ok": true,
+     "persona": "Elderly, slow, asks who is calling twice. Says her son will pay this Sunday."},
+    {"name": "Sagar Bhosale", "name_local": "सागर भोसले", "phone": null, "area": "Unknown (new customer)", "relation": "New customer, first udhaar",
+     "usually_buys": "Unknown", "udhaar_for": "Groceries (date not written in khata)", "pays_by": "Unknown", "call_ok": false, "call_block_reason": "No phone number in the khata",
+     "persona": "Unknown."}
+  ],
+  "suppliers": [
+    {"name": "Shree Ganesh Distributors", "name_local": "श्री गणेश डिस्ट्रीब्यूटर्स", "contact": "Prakash Mehta", "contact_local": "प्रकाश मेहता", "phone": "+91 98210 10101",
+     "area": "Dahisar wholesale market", "relation": "Main FMCG distributor for 6 years; weekly order", "terms": "7-day credit, usually flexible for old customers",
+     "persona": "Business-like. Accepts paying half now if the rest comes by Saturday 5 Dec, not Monday (he has his own payments). Will agree to 50/50 with Saturday."},
+    {"name": "Om Sai Dairy & Farm Products", "name_local": "ओम साई डेयरी", "contact": "Raju Yadav", "contact_local": "राजू यादव", "phone": "+91 98211 20202",
+     "area": "Borivali East", "relation": "Daily milk supplier", "terms": "Pays farmers daily, prefers on-time payment",
+     "persona": "Friendly but firm: milk money must come on time because he pays the farmers daily. Declines a split politely; may accept a 2-day delay at most."}
+  ],
+  "buyers": [
+    {"name": "Sharma Caterers", "name_local": "शर्मा कैटरर्स", "contact": "Vinod Sharma", "contact_local": "विनोद शर्मा", "phone": "+91 98212 30303",
+     "area": "Kandivali West", "relation": "Wedding caterer; first bulk order", "order": "Wedding order ₹72,000, delivery Mon 7 Dec, pays on delivery",
+     "persona": "Wants the order but hates paying early. Agrees to a 25% advance instead of 30%, pays it via the link the same day."}
+  ]
+}

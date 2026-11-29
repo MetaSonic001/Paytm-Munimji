@@ -33,6 +33,15 @@ def can_remind(udhaar_row: dict, now: datetime | None = None) -> tuple[bool, str
     now = now or datetime.now()
     if quiet_hours(now):
         return False, "R2 quiet hours (7 pm–8 am)"
+    meta = udhaar_row.get("meta") or {}
+    if meta.get("opted_out"):
+        return False, "Customer asked for no more messages"
+    if meta.get("dispute"):
+        return False, "Paused: customer disputes the amount"
+    if meta.get("reminders_paused"):
+        return False, "Paused: customer is in a hard month"
+    if meta.get("promise_date") and meta["promise_date"] >= now.date().isoformat():
+        return False, f"Promised to pay by {meta['promise_date']}"
     lr = udhaar_row.get("last_reminder")
     if lr and (now - lr.replace(tzinfo=None)) < timedelta(days=REMINDER_GAP_DAYS):
         return False, "R2 reminded in last 3 days"

@@ -426,6 +426,8 @@ cd ..\web; npm install; cd ..\mobile; npm install
    - or Console → Presenter tools;
    - or `POST /api/demo/reset`.
 
+**Public demo URL (laptop + one tunnel):** stop `next dev`, then run `./deploy.ps1`. It builds the merchant app for the web (served at `/app`), builds and starts the web server in production mode, starts the backend if needed, opens a Cloudflare Tunnel on port 3000 and prints the URL. The web server proxies `/api`, `/ws`, `/static` and `/mcp` to the backend, so one URL serves everything. By default it is a quick tunnel (`https://<random>.trycloudflare.com`, no account), and the URL changes on every restart. For a fixed URL on your own Cloudflare domain, do the one-time `cloudflared tunnel login`, `cloudflared tunnel create munimji` and `cloudflared tunnel route dns munimji munimji.example.com`, then run `./deploy.ps1 -Tunnel munimji -Hostname munimji.example.com`. Use `-SkipBuild` for a quick restart. The URL works only while the laptop is on and online. Anyone with the URL can use the sandbox (reset, scenarios, MCP), so set your own `MCP_TOKEN` in `.env` before sharing it.
+
 **Tests** (with the backend running; all pass):
 - `backend/tests/smoke_test.py`: the full flow, plus a real MCP client session.
 - `backend/tests/demo_flow_test.py`: the exact stage demo (what-ifs, udhaar-only approval, the gap shrinking per payment, the stale-bank failure mode).

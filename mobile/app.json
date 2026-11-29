@@ -54,6 +54,7 @@
     ],
     "experiments": {
       "typedRoutes": false,
+      "baseUrl": "/app",
       "reactCompiler": true
     }
   }

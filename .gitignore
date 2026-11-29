@@ -12,3 +12,7 @@ mobile/.expo/
 *.log
 backend/static/ocr_cache/
 backend/.venv-vl/
+
+# web build of the merchant app (built by deploy.ps1)
+mobile/dist-web/
+web/public/app/

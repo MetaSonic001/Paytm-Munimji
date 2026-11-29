@@ -119,6 +119,12 @@ Update this file after every meaningful implementation change.
 - Phone calls: Expo `call.tsx` (full-screen ring + vibration, Answer/Decline, hands-free native mic with end-of-speech detection, transcript, End), `CallWatcher` in the root layout, Home buttons (helpline / "Mujhe call karo"), `/calls` "Ring on: laptop | Rahul's phone" with live mirroring; callbacks keep their channel.
 - Tests: `story_test.py` 18/18 (incl. a real audio turn through Whisper), `calls_whatsapp_test.py` 37/37, live/insights/privacy/smoke/demo_flow ALL PASS; mobile + web `tsc` clean. The phone call screen is type-checked but was not run on a real phone here.
 
+## Completed (deployed URL, 29 Nov)
+
+- Laptop + Cloudflare Tunnel as the hackathon's deployed URL (ngrok dropped at the user's request). `deploy.ps1`: Expo web export (`experiments.baseUrl: /app`) copied to `web/public/app` (gitignored), `next build` + `next start`, backend if not running, cloudflared quick tunnel by default (URL read from the metrics `/quicktunnel` endpoint on 127.0.0.1:20245) or a named tunnel (`-Tunnel` / `-Hostname`) on an own domain, with a keep-awake request; prints the URL. Next rewrites serve `/app/*` as a single-page app with an `index.html` fallback.
+- Mobile `api.ts`: on web, uses `host:8000` locally and the page origin on public hosts; scan/voice/call uploads send real blobs on the web (webm audio goes to Whisper). Landing page `/` lists every surface + a 3-minute try-it path + sandbox note.
+- Verified: `/app` deep links, assets, API and WebSocket via :3000; app on `munimji.localhost` uses same-origin proxied API with no console errors; mobile + web `tsc` clean; `next build` OK. Over a live trycloudflare quick tunnel: landing, `/app`, `/api/health` 200; the app loads live data via same-origin API; WebSocket opens. (ngrok was blocked on this network by Fortinet HTTPS inspection; Cloudflare was not.)
+
 ## Next Up
 
 - Test on a real phone via Expo Go (LAN).

@@ -1,9 +1,25 @@
 import Constants from 'expo-constants';
 import { useEffect, useRef } from 'react';
+import { Platform } from 'react-native';
 
 // The laptop runs both Metro (Expo) and the backend, so reuse the host Expo Go loaded the app from.
+// Web build served at <public URL>/app (tunnel): use the page's own origin; the web server proxies /api, /ws, /static.
 const metroHost = (Constants.expoConfig?.hostUri || '').split(':')[0];
-export const API = (process.env.EXPO_PUBLIC_API_URL || `http://${metroHost || 'localhost'}:8000`).replace(/\/$/, '');
+const webOrigin = () => {
+  if (Platform.OS !== 'web' || typeof window === 'undefined') return null;
+  const h = window.location.hostname;
+  const local = h === 'localhost' || h.endsWith('.local') || /^\d{1,3}(\.\d{1,3}){3}$/.test(h);
+  return local ? `${window.location.protocol}//${h}:8000` : window.location.origin;
+};
+export const API = (process.env.EXPO_PUBLIC_API_URL || webOrigin() || `http://${metroHost || 'localhost'}:8000`).replace(/\/$/, '');
+
+// Native FormData takes {uri, name, type}; a browser needs the actual file bytes (the picker/recorder gives a blob: URL).
+async function filePart(uri: string, name: string, type: string): Promise<any> {
+  if (Platform.OS !== 'web') return { uri, name, type };
+  const blob = await (await fetch(uri)).blob();
+  const ext = (blob.type.split('/')[1] || '').split(';')[0];
+  return new File([blob], ext ? name.replace(/\.\w+$/, `.${ext}`) : name, { type: blob.type || type });
+}
 
 export type Day = {
   date: string; weekday: string; inflow_p10: number; inflow_p50: number; inflow_p90: number; outflow: number;
@@ -75,10 +91,10 @@ export const api = {
     req<any>('/api/udhaar/add', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ customer, amount }) }),
   addBill: (payee: string, amount: number, due_date: string, kind = 'supplier') =>
     req<any>('/api/payables/add', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ payee, amount, due_date, kind }) }),
-  callTurn: (id: number, uri: string) => {
+  callTurn: async (id: number, uri: string) => {
     const fd = new FormData();
     fd.append('lang', 'hi');
-    fd.append('file', { uri, name: 'turn.m4a', type: 'audio/m4a' } as any);
+    fd.append('file', await filePart(uri, 'turn.m4a', 'audio/m4a'));
     return req<any>(`/api/calls/${id}/turn`, { method: 'POST', body: fd });
   },
   callStart: (id: number) => req<any>(`/api/calls/${id}/start`, { method: 'POST' }),
@@ -107,10 +123,10 @@ export const api = {
   samples: () => req<{ samples: { kind: string; name: string; url: string }[] }>('/api/scan/samples'),
   scanSample: (kind: string, name: string) =>
     req<any>('/api/scan/sample', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind, name }) }),
-  scanUpload: (kind: string, uri: string) => {
+  scanUpload: async (kind: string, uri: string) => {
     const fd = new FormData();
     fd.append('kind', kind);
-    fd.append('file', { uri, name: 'scan.jpg', type: 'image/jpeg' } as any);
+    fd.append('file', await filePart(uri, 'scan.jpg', 'image/jpeg'));
     return req<any>('/api/scan', { method: 'POST', body: fd });
   },
   confirmScan: (kind: string, data: any) =>
@@ -119,10 +135,10 @@ export const api = {
     req<any>('/api/cash', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ cash_in, cash_out, note }) }),
   ask: (text: string, lang = 'hi') =>
     req<any>('/api/ask', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, lang }) }),
-  voice: (uri: string, lang = 'hi') => {
+  voice: async (uri: string, lang = 'hi') => {
     const fd = new FormData();
     fd.append('lang', lang);
-    fd.append('file', { uri, name: 'voice.m4a', type: 'audio/m4a' } as any);
+    fd.append('file', await filePart(uri, 'voice.m4a', 'audio/m4a'));
     return req<any>('/api/voice', { method: 'POST', body: fd });
   },
   reset: () => req<any>('/api/demo/reset', { method: 'POST' }),
